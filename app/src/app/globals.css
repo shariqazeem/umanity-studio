@@ -336,3 +336,16 @@ details[open] > summary::before { content: "– "; }
 
 .slot { aspect-ratio: 63 / 88; border-radius: 4.4% / 3.15%; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: end start; padding: 9%; container-type: inline-size; }
 .slot span { font-size: 13cqw; font-weight: 600; letter-spacing: -0.04em; color: var(--line-2); }
+
+/* Edition 001: the printed card, rendered */
+.made { display: grid; gap: clamp(28px, 4vw, 48px); padding: clamp(56px, 8vw, 120px) var(--gutter); border-top: 1px solid var(--line); }
+.made-head { display: grid; gap: 14px; }
+@media (min-width: 900px) { .made-head { grid-template-columns: 1fr 1fr; align-items: end; column-gap: 48px; } .made-head .label { grid-column: 1 / -1; } }
+.made-grid { display: grid; gap: clamp(14px, 1.6vw, 20px); }
+@media (min-width: 760px) { .made-grid { grid-template-columns: 1fr 1fr; } .made-grid .wide { grid-column: 1 / -1; } }
+.shot { margin: 0; display: grid; gap: 10px; align-content: start; }
+.shot .frame { overflow: hidden; border-radius: 6px; background: var(--paper-2); }
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shot figcaption { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--ink-2); }
+.shot figcaption span { color: var(--muted); text-align: right; }
+#made-title { scroll-margin-top: calc(var(--head) + 64px); }
