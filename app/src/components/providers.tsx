@@ -3,7 +3,7 @@
 import { useMemo, type ReactNode } from "react";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
 import { UnsafeBurnerWalletAdapter } from "@solana/wallet-adapter-unsafe-burner";
-import { BROWSER_RPC_URL, IS_LOCALNET } from "@/lib/env";
+import { BROWSER_RPC_URL, IS_LOCALNET, IS_TEST_CHAIN } from "@/lib/env";
 
 export function Providers({ children }: { children: ReactNode }) {
   const endpoint = useMemo(() => {
@@ -13,8 +13,8 @@ export function Providers({ children }: { children: ReactNode }) {
     return `${origin}/api/rpc`;
   }, []);
   // Wallets that follow the Wallet Standard (Phantom, Solflare, Backpack…) register themselves.
-  // The burner wallet exists only on a local chain, for testing.
-  const wallets = useMemo(() => (IS_LOCALNET ? [new UnsafeBurnerWalletAdapter()] : []), []);
+  // The burner wallet exists only on test chains (local and devnet), for testing.
+  const wallets = useMemo(() => (IS_TEST_CHAIN ? [new UnsafeBurnerWalletAdapter()] : []), []);
   return (
     <ConnectionProvider endpoint={endpoint} config={{ commitment: "confirmed" }}>
       <WalletProvider wallets={wallets} autoConnect>

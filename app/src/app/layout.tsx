@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Providers } from "@/components/providers";
 import { WalletButton } from "@/components/WalletButton";
-import { EXPLORER, IS_LOCALNET, PROGRAM_ID } from "@/lib/env";
+import { EXPLORER, IS_DEVNET, IS_LOCALNET, PROGRAM_ID } from "@/lib/env";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,6 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </nav>
           </header>
           {IS_LOCALNET && <p className="banner">Local test chain. Nothing here is real money.</p>}
+          {IS_DEVNET && <p className="banner">Solana devnet test. Nothing here is real money.</p>}
           <main className="wrap">{children}</main>
           <footer className="foot small muted">
             <p>

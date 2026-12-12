@@ -1,6 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
 import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-import { IS_LOCALNET, SWAPS_ENABLED, USDC_DECIMALS, USDC_MINT, WSOL_MINT } from "@/lib/env";
+import { IS_TEST_CHAIN, SWAPS_ENABLED, USDC_DECIMALS, USDC_MINT, WSOL_MINT } from "@/lib/env";
 import { POLICY } from "@/lib/policy";
 import { COINGECKO_SOURCE, getTokens, type TokenData } from "@/lib/server/coingecko";
 import { serverConnection } from "@/lib/server/rpc";
@@ -56,7 +56,7 @@ export async function GET(req: Request) {
   const usdc = USDC_MINT.toBase58();
   let data: Record<string, TokenData> = {};
   let source = COINGECKO_SOURCE;
-  if (!IS_LOCALNET) {
+  if (!IS_TEST_CHAIN) {
     const mints = [...byMint.keys()].slice(0, MAX_TOKENS);
     try {
       data = await getTokens(mints.length ? mints : [usdc]);
@@ -69,7 +69,7 @@ export async function GET(req: Request) {
   for (const [mint, { amount, decimals }] of byMint) {
     const isUsdc = mint === usdc;
     const d = data[mint];
-    if (!isUsdc && (IS_LOCALNET || !d)) continue;
+    if (!isUsdc && (IS_TEST_CHAIN || !d)) continue;
     const uiAmount = Number(amount) / 10 ** decimals;
     const priceUsd = isUsdc ? (d?.priceUsd ?? 1) : (d?.priceUsd ?? null);
     const valueUsd = priceUsd === null ? null : uiAmount * priceUsd;
@@ -84,6 +84,8 @@ export async function GET(req: Request) {
       why = "No CoinGecko price";
     } else if ((d?.liquidityUsd ?? 0) < POLICY.minLiquidityUsd) {
       why = "Too little liquidity";
+    } else if ((d?.volume24hUsd ?? 0) < POLICY.minVolume24hUsd) {
+      why = "Too little trading in the last day";
     } else if ((valueUsd ?? 0) < need * (1 + POLICY.maxPremium + POLICY.slippageBps / 10_000)) {
       why = "Not enough to cover it";
     } else {

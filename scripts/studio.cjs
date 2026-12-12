@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // Admin tool for Umanity Studio. Never prints a secret key.
 //
-//   node scripts/studio.cjs <command> [--cluster localnet|mainnet] [--keypair path]
+//   node scripts/studio.cjs <command> [--cluster localnet|devnet|mainnet] [--keypair path]
 //
 // Commands:
 //   setup-local                 fund the admin, make a test USDC mint, initialize, create the test edition
+//   setup-devnet                the same on devnet, once the program is deployed there (the admin needs ~0.1 SOL)
 //   init --mint <usdc>          initialize the config (upgrade authority only)
 //   create-edition --file <edition.json>
 //   status [--edition <id>]     print the config and editions
-//   faucet --to <wallet> [--usdc 25]   localnet only: SOL and test USDC for a wallet
+//   faucet --to <wallet> [--usdc 25]   test chains only: a little SOL and test USDC for a wallet
 //   make-alt --edition <id>     a lookup table of the studio's fixed accounts (keeps swap transactions small)
 const fs = require("fs");
 const os = require("os");
@@ -119,14 +120,20 @@ async function status(c) {
 }
 
 async function faucet(c, to, usdc) {
-  if (c.cluster !== "localnet") throw new Error("the faucet only runs on localnet");
+  if (c.cluster === "mainnet") throw new Error("the faucet only runs on test chains");
   const owner = new PublicKey(to);
   const cfg = await c.program.account.config.fetch(c.config);
-  const sig = await c.connection.requestAirdrop(owner, 2 * LAMPORTS_PER_SOL);
-  await c.connection.confirmTransaction(sig, "confirmed");
+  if (c.cluster === "localnet") {
+    const sig = await c.connection.requestAirdrop(owner, 2 * LAMPORTS_PER_SOL);
+    await c.connection.confirmTransaction(sig, "confirmed");
+  } else if ((await c.connection.getBalance(owner)) < 0.01 * LAMPORTS_PER_SOL) {
+    const { SystemProgram, Transaction, sendAndConfirmTransaction } = require("@solana/web3.js");
+    const tx = new Transaction().add(SystemProgram.transfer({ fromPubkey: c.admin.publicKey, toPubkey: owner, lamports: 0.02 * LAMPORTS_PER_SOL }));
+    await sendAndConfirmTransaction(c.connection, tx, [c.admin], { commitment: "confirmed" });
+  }
   const ata = await spl.getOrCreateAssociatedTokenAccount(c.connection, c.admin, cfg.usdcMint, owner);
   await spl.mintTo(c.connection, c.admin, cfg.usdcMint, ata.address, c.admin, Math.round(usdc * 1e6));
-  console.log(`sent 2 SOL and ${usdc} test USDC to ${to}`);
+  console.log(`sent ${usdc} test USDC (and SOL for fees if needed) to ${to}`);
 }
 
 async function setupLocal(c) {
@@ -158,6 +165,22 @@ async function setupLocal(c) {
   console.log("wrote app/.env.development.local");
 }
 
+async function setupDevnet(c) {
+  if (c.cluster !== "devnet") throw new Error("run with --cluster devnet");
+  const balance = (await c.connection.getBalance(c.admin.publicKey)) / LAMPORTS_PER_SOL;
+  if (balance < 0.1) throw new Error(`the admin has ${balance} SOL on devnet; it needs about 0.1`);
+  const mint = await spl.createMint(c.connection, c.admin, c.admin.publicKey, null, 6);
+  console.log("test USDC mint", mint.toBase58());
+  await init(c, mint.toBase58());
+  // The same terms and dates as the mainnet test edition; on devnet the studio key stands in for both payees.
+  const spec = JSON.parse(fs.readFileSync(path.join(ROOT, "editions/test-edition.json"), "utf8"));
+  spec.studio = "admin";
+  spec.deliveryPayee = "admin";
+  await createEdition(c, spec);
+  await makeAlt(c, 0);
+  console.log("Use these for the devnet app: NEXT_PUBLIC_CLUSTER=devnet, NEXT_PUBLIC_USDC_MINT=" + mint.toBase58() + ", and the lookup table above.");
+}
+
 async function makeAlt(c, id) {
   const { AddressLookupTableProgram, TransactionMessage, VersionedTransaction, SystemProgram } = require("@solana/web3.js");
   const cfg = await c.program.account.config.fetch(c.config);
@@ -185,6 +208,7 @@ async function makeAlt(c, id) {
   const c = client(o);
   switch (o._[0]) {
     case "setup-local": return setupLocal(c);
+    case "setup-devnet": return setupDevnet(c);
     case "init": return init(c, o.mint);
     case "create-edition": return createEdition(c, JSON.parse(fs.readFileSync(o.file, "utf8")));
     case "status": return status(c);

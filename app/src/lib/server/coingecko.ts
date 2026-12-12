@@ -144,26 +144,47 @@ export async function getTokenSafety(address: string): Promise<TokenSafety> {
 
 export type Pool = { address: string; name: string; dex: string; liquidityUsd: number; volume24hUsd: number };
 
-/** The deepest pools for a token: /onchain/networks/solana/tokens/{address}/pools */
+/** Pools priced against these set a token's fair price; a pool against another small token doesn't. */
+const MAJOR_QUOTES = new Set([
+  "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", // USDC
+  "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", // USDT
+  "So11111111111111111111111111111111111111112", // SOL
+]);
+
+type Ref = { data?: { id?: string } };
+const tokenOf = (r?: Ref) => r?.data?.id?.replace(/^solana_/, "") ?? "";
+
+/**
+ * Where a token's price is made: /onchain/networks/solana/tokens/{address}/pools, ranked by 24h volume
+ * (reported liquidity alone is easy to fake), keeping pools against USDC, USDT or SOL when there are any.
+ */
 export async function getTopPools(address: string): Promise<Pool[]> {
   "use cache";
   cacheLife("minutes");
   const body = await get<{
     data: {
       attributes: { address: string; name: string; reserve_in_usd: string | null; volume_usd?: { h24?: string | null } };
-      relationships?: { dex?: { data?: { id?: string } } };
+      relationships?: { dex?: Ref; base_token?: Ref; quote_token?: Ref };
     }[];
-  }>(`/onchain/networks/solana/tokens/${address}/pools?page=1`);
-  return body.data
-    .map((p) => ({
-      address: p.attributes.address,
-      name: p.attributes.name,
-      dex: p.relationships?.dex?.data?.id ?? "",
-      liquidityUsd: num(p.attributes.reserve_in_usd) ?? 0,
-      volume24hUsd: num(p.attributes.volume_usd?.h24) ?? 0,
-    }))
-    .sort((a, b) => b.liquidityUsd - a.liquidityUsd)
-    .slice(0, 3);
+  }>(`/onchain/networks/solana/tokens/${address}/pools?page=1&sort=h24_volume_usd_desc`);
+  const pools = body.data
+    .map((p) => {
+      const base = tokenOf(p.relationships?.base_token);
+      const quote = tokenOf(p.relationships?.quote_token);
+      return {
+        address: p.attributes.address,
+        name: p.attributes.name,
+        dex: tokenOf(p.relationships?.dex),
+        liquidityUsd: num(p.attributes.reserve_in_usd) ?? 0,
+        volume24hUsd: num(p.attributes.volume_usd?.h24) ?? 0,
+        other: base === address ? quote : base,
+      };
+    })
+    .filter((p) => p.volume24hUsd > 0);
+  const major = pools.filter((p) => p.other !== address && MAJOR_QUOTES.has(p.other));
+  return (major.length ? major : pools)
+    .slice(0, 3)
+    .map((p) => ({ address: p.address, name: p.name, dex: p.dex, liquidityUsd: p.liquidityUsd, volume24hUsd: p.volume24hUsd }));
 }
 
 /** Fiat currencies the price is shown in, by the buyer's own locale. */

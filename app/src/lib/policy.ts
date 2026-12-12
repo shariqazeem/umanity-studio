@@ -4,6 +4,8 @@
 export const POLICY = {
   /** A token needs at least this much liquidity across its pools, by CoinGecko, to be offered. */
   minLiquidityUsd: 50_000,
+  /** …and at least this much traded in the last 24 hours, which is harder to fake than liquidity. */
+  minVolume24hUsd: 5_000,
   /** A swap may cost at most this much more than CoinGecko's market price for the same tokens. */
   maxPremium: 0.02,
   /** Slippage allowed on the swap itself. */

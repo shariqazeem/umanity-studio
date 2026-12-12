@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import type { Holding } from "@/app/api/holdings/route";
-import { EXPLORER, IS_LOCALNET, USDC_MINT } from "@/lib/env";
+import { EXPLORER, IS_DEVNET, IS_TEST_CHAIN, USDC_MINT } from "@/lib/env";
 import { POLICY, type Verdict } from "@/lib/policy";
 import { explain, payWithSwap, payWithUsdc } from "@/lib/client/send";
 import type { EditionView } from "@/lib/client/studio";
@@ -200,8 +200,10 @@ export function BuyPanel({ edition, onBought }: { edition: EditionView; onBought
               </p>
             </details>
           )}
-          {IS_LOCALNET && (
-            <button className="btn-quiet" onClick={faucet}>Get 25 test USDC (local chain only)</button>
+          {IS_TEST_CHAIN && (
+            <button className="btn-quiet" onClick={faucet}>
+              Get 25 test USDC ({IS_DEVNET ? "devnet" : "local chain"} only)
+            </button>
           )}
 
           {selected && selected !== usdcMint && (

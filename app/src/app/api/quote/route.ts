@@ -46,6 +46,10 @@ export async function GET(req: Request) {
       verdict.ok = false;
       verdict.reason = "This token has too little liquidity to pay with safely.";
     }
+    if (verdict.ok && (token.volume24hUsd ?? 0) < POLICY.minVolume24hUsd) {
+      verdict.ok = false;
+      verdict.reason = "This token has barely traded in the last day, so its price can't be trusted.";
+    }
     return Response.json({
       swap: true,
       quote,
