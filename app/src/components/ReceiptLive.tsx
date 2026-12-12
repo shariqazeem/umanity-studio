@@ -97,7 +97,7 @@ export function ReceiptLive({ address }: { address: string }) {
   return (
     <div className="rc">
       <div className="rc-card">
-        <Card colour={colour.key} number={pad(receipt.firstNumber)} of={String(edition.maxPieces)} edition={meta?.kind === "test" ? "T1 · test" : `Ed. ${pad(edition.id)}`} dim={receipt.refunded} priority />
+        <Card colour={colour.key} number={pad(receipt.firstNumber)} of={String(edition.maxPieces)} edition={meta?.kind === "test" ? "T1 · test" : `Ed. ${pad(edition.id)}`} note={meta?.kind === "test" ? "Test" : undefined} dim={receipt.refunded} priority />
       </div>
       <div className="rc-info">
         <header className="stack" style={{ gap: 16 }}>
@@ -105,7 +105,7 @@ export function ReceiptLive({ address }: { address: string }) {
             {meta?.kind === "test" && <span className="chip solid">Test run</span>}
             <span className="chip">{state.name}</span>
           </div>
-          <p className="label">{meta?.title ?? `Edition ${edition.id}`} · {colour.name}</p>
+          <p className="label">{meta?.kind === "test" ? "T1 · test run · nothing is made" : `${meta?.title ?? `Edition ${edition.id}`} · ${colour.name}`}</p>
           <h1 className="next-no">
             {pad(receipt.firstNumber)}
             {receipt.pieces > 1 ? `–${pad(last)}` : ""}

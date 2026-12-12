@@ -16,6 +16,7 @@ export function Card({
   tilt = true,
   priority = false,
   sizes = "(min-width: 980px) 440px, 60vw",
+  note,
 }: {
   colour: string;
   number: string;
@@ -25,6 +26,8 @@ export function Card({
   tilt?: boolean;
   priority?: boolean;
   sizes?: string;
+  /** Replaces the colour name in the margin, e.g. "Test" on a test-run card, which sells no colour. */
+  note?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const c = colourOf(colour);
@@ -72,7 +75,7 @@ export function Card({
             {number}
             {of && <small>/{of}</small>}
           </span>
-          <span className="card-colour">{c.name}</span>
+          <span className="card-colour">{note ?? c.name}</span>
         </div>
         <div className="card-glare" />
       </div>

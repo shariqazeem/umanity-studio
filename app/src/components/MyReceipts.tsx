@@ -86,6 +86,7 @@ export function MyReceipts() {
                 number={pad(r.firstNumber)}
                 of={String(r.maxPieces)}
                 edition={meta?.kind === "test" ? "T1 · test" : `Ed. ${pad(r.editionId)}`}
+                note={meta?.kind === "test" ? "Test" : undefined}
                 dim={r.refunded}
               />
               <div className="stack" style={{ gap: 2 }}>
