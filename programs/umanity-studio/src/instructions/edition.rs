@@ -170,10 +170,15 @@ impl<'info> Settle<'info> {
             StudioError::StillOpen
         );
 
-        let filled = edition.sold >= edition.min_pieces;
+        let mut filled = edition.sold >= edition.min_pieces;
+        // A pause holds back the studio's production money, but it can't trap buyers: once the
+        // delivery deadline has passed, a paused edition settles as failed and refunds open.
+        if filled && self.config.paused {
+            require!(now > edition.delivery_deadline, StudioError::Paused);
+            filled = false;
+        }
         let mut production_paid = 0;
         if filled {
-            require!(!self.config.paused, StudioError::Paused);
             production_paid = mul(edition.production_share, edition.sold)?;
             let id = edition.id.to_le_bytes();
             let seeds: &[&[u8]] = &[EDITION_SEED, &id, &[edition.bump]];

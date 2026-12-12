@@ -21,8 +21,9 @@ pub struct Config {
     pub pending_admin: Pubkey,
     /// The only token the studio takes (USDC).
     pub usdc_mint: Pubkey,
-    /// Stops new money coming in and money going out to anyone but buyers.
-    /// Refunds and help returns are never paused.
+    /// Stops new editions, new pre-orders and the studio's own payouts. Refunds, help returns and
+    /// releases to a delivery's fixed payee are never paused, and a paused edition that passes its
+    /// delivery deadline settles as failed so buyers can be refunded.
     pub paused: bool,
     pub edition_count: u64,
     pub bump: u8,

@@ -318,7 +318,9 @@ describe("umanity-studio", () => {
       const state = await program.account.edition.fetch(edition);
       await waitPast(state.proofPostedAt.toNumber() + state.reviewSecs);
       const before = await balance(deliveryPayee.publicKey);
+      await setPaused(true); // a pause can't hold the help share back
       await releaseHelp(edition);
+      await setPaused(false);
       assert.equal((await balance(deliveryPayee.publicKey)) - before, 4 * HELP);
       assert.deepEqual((await program.account.edition.fetch(edition)).help, { released: {} });
       await expectError(returnHelp(edition, r1, buyer1), "HelpSettled");
@@ -388,6 +390,60 @@ describe("umanity-studio", () => {
       assert.deepEqual((await program.account.edition.fetch(edition)).help, { returning: {} });
       await expectError(returnHelp(edition, receipt, buyer2), "AlreadyReturned");
       await expectError(releaseHelp(edition), "NoProof");
+    });
+  });
+
+  describe("a pause can't trap buyers", () => {
+    it("holds a filled edition's production money, then opens refunds after the delivery deadline", async () => {
+      const edition = await createEdition({ min: 1, max: 3, deadlineIn: 4, deliveryIn: 8, reviewSecs: 1 });
+      const before = await balance(buyer1.publicKey);
+      const receipt = await preorder(buyer1, edition, 1);
+      const state = await program.account.edition.fetch(edition);
+      await setPaused(true);
+      await waitPast(state.deadline.toNumber());
+      await expectError(settle(edition), "Paused");
+      await waitPast(state.deliveryDeadline.toNumber());
+      await settle(edition);
+      assert.deepEqual((await program.account.edition.fetch(edition)).stage, { failed: {} });
+      await refund(edition, receipt, buyer1);
+      assert.equal(await balance(buyer1.publicKey), before);
+      await setPaused(false);
+    });
+  });
+
+  describe("proof and the reserve", () => {
+    it("a withdrawn proof can't release anything, and the reserve only pays a receipt's own buyer", async () => {
+      const edition = await createEdition({ min: 1, max: 2, deadlineIn: 4, deliveryIn: 60, reviewSecs: 1 });
+      const receipt = await preorder(buyer2, edition, 1);
+      await waitPast((await program.account.edition.fetch(edition)).deadline.toNumber());
+      await settle(edition);
+      await expectError(settle(edition), "WrongStage");
+
+      await postProof(edition);
+      await program.methods.rejectProof().accountsPartial({ admin: admin.publicKey, config: configPda, edition }).rpc();
+      const after = await program.account.edition.fetch(edition);
+      assert.deepEqual(after.help, { locked: {} });
+      await sleep(1500);
+      await expectError(releaseHelp(edition), "NoProof");
+
+      const payReserve = (to: Keypair) =>
+        program.methods
+          .payFromReserve(new BN(RESERVE))
+          .accountsPartial({
+            admin: admin.publicKey,
+            config: configPda,
+            edition,
+            receipt,
+            buyerToken: tokenOf.get(to.publicKey.toBase58())!,
+            vault: vaultPda(edition),
+            usdcMint,
+            tokenProgram: TOKEN_PROGRAM_ID,
+          })
+          .rpc();
+      await expectError(payReserve(stranger), "WrongOwner");
+      const before = await balance(buyer2.publicKey);
+      await payReserve(buyer2);
+      assert.equal((await balance(buyer2.publicKey)) - before, RESERVE);
     });
   });
 

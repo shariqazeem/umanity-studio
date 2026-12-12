@@ -74,8 +74,9 @@ pub struct ReleaseHelp<'info> {
 
 impl<'info> ReleaseHelp<'info> {
     pub fn handle(&mut self) -> Result<()> {
+        // Not pausable: the payee was fixed at creation and the proof has stood for the review
+        // window, so a pause could only hold the help share hostage.
         let now = Clock::get()?.unix_timestamp;
-        require!(!self.config.paused, StudioError::Paused);
         let edition = &self.edition;
         require!(edition.help == HelpState::Proven, StudioError::NoProof);
         let releasable_at = edition

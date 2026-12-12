@@ -5,8 +5,8 @@
 //! - A fixed help share of every sale sits in its own vault for one named delivery. It's paid
 //!   out only after proof has been public for the review window. With no proof by the delivery
 //!   deadline, it goes back to the buyers.
-//! - No key, the admin's included, can send help money anywhere else. Refunds and returns
-//!   can't be paused.
+//! - No key, the admin's included, can send help money anywhere else or hold it back. Refunds,
+//!   returns and releases to the fixed payee can't be paused.
 use anchor_lang::prelude::*;
 
 pub mod errors;

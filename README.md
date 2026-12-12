@@ -28,8 +28,10 @@ Nothing from it is used here.
 3. **Help money moves only on proof.** The help share sits in its own vault. It's released to the
    delivery's payee, fixed at creation, only after proof has been public for the review window. With no
    proof by the delivery deadline, each buyer's share goes back to them.
-4. **No key can redirect it.** The admin can post or withdraw proof, but help money can only go to the named
-   payee or back to buyers. Pausing stops new money and payouts, never refunds or returns.
+4. **No key can redirect it or hold it back.** The admin can post or withdraw proof, but help money can only
+   go to the named payee or back to buyers. A pause stops new money and the studio's own payouts. It never
+   stops refunds, returns or a release to the payee, and a paused edition that passes its delivery deadline
+   settles as failed, so buyers can always be refunded.
 
 > **Honest limits during the hackathon.** The program is upgradeable, and its upgrade authority is one key
 > held by the studio. Before any real edition it moves to a multisig, or the program is made immutable.
@@ -83,7 +85,7 @@ Requirements: Rust, the Solana CLI (Agave 4), Anchor 0.31, Node 22.
 ```bash
 npm install --legacy-peer-deps
 anchor build
-anchor test            # 11 tests on a local validator
+anchor test            # 13 tests on a local validator
 ```
 
 The app against a local chain, with test USDC and a test wallet:
