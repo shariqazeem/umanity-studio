@@ -5,10 +5,11 @@ import { useCallback, useEffect, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { EXPLORER } from "@/lib/env";
-import { editionMeta } from "@/lib/editions";
+import { colourOf, editionMeta } from "@/lib/editions";
 import { explain, sendSimple } from "@/lib/client/send";
 import { fetchEdition, fetchReceipt, refundInstruction, returnHelpInstruction, studioProgram, type EditionView, type ReceiptView } from "@/lib/client/studio";
-import { date, pieceNo, short, usdc } from "@/lib/format";
+import { date, short, usdc } from "@/lib/format";
+import { Card } from "./Card";
 import { WalletButton } from "./WalletButton";
 
 function stateOf(r: ReceiptView, e: EditionView) {
@@ -56,12 +57,15 @@ export function ReceiptLive({ address }: { address: string }) {
     load();
   }, [load]);
 
-  if (receipt === undefined) return <p className="muted">Reading the receipt from Solana…</p>;
-  if (receipt === null || !edition) return <p className="muted">No receipt at this address.</p>;
+  if (receipt === undefined) return <p className="loading">Reading the receipt from Solana…</p>;
+  if (receipt === null || !edition) return <p className="loading">No receipt at this address.</p>;
 
   const meta = editionMeta(edition.id);
+  const colour = colourOf(meta?.colour ?? "cherry");
   const state = stateOf(receipt, edition);
   const last = receipt.firstNumber + receipt.pieces - 1;
+  const width = String(edition.maxPieces).length;
+  const pad = (n: number) => String(n).padStart(width, "0");
   const now = Date.now() / 1000;
   const canRefund = edition.stage === "failed" && !receipt.refunded;
   const canReturn =
@@ -70,6 +74,11 @@ export function ReceiptLive({ address }: { address: string }) {
     now > edition.deliveryDeadline &&
     !receipt.helpReturned &&
     !receipt.refunded;
+  const failedPath = receipt.refunded || edition.stage === "failed";
+  const steps = failedPath ? ["Reserved", "Didn't fill", "Refunded"] : ["Reserved", "In production", "Redeemable", "Fulfilled"];
+  const at = failedPath
+    ? receipt.refunded ? 2 : 1
+    : receipt.fulfilled ? 3 : edition.stage === "open" ? 0 : edition.stage === "inProduction" ? 1 : 2;
 
   async function act(kind: "refund" | "return") {
     setError("");
@@ -86,37 +95,73 @@ export function ReceiptLive({ address }: { address: string }) {
   }
 
   return (
-    <div className="receipt stack">
-      <p className="eyebrow">{meta?.name ?? `Edition ${edition.id}`} · receipt</p>
-      <h1>
-        {pieceNo(receipt.firstNumber, edition.maxPieces)}
-        {receipt.pieces > 1 ? `–${String(last).padStart(String(edition.maxPieces).length, "0")}` : ""}
-        <span className="muted"> / {edition.maxPieces}</span>
-      </h1>
-      <p className="tag">{state.name}</p>
-      <p>{state.note}</p>
-      <p>{helpOf(receipt, edition)}</p>
-      <dl className="facts small">
-        <dt>Paid</dt>
-        <dd className="mono">{usdc(receipt.paid)}</dd>
-        <dt>Reserved</dt>
-        <dd>{date(receipt.reservedAt)}</dd>
-        <dt>Holder</dt>
-        <dd className="mono"><a href={EXPLORER("address", receipt.buyer)} target="_blank" rel="noreferrer">{short(receipt.buyer)}</a></dd>
-        <dt>Receipt account</dt>
-        <dd className="mono"><a href={EXPLORER("address", receipt.address)} target="_blank" rel="noreferrer">{short(receipt.address)}</a></dd>
-      </dl>
-      {(canRefund || canReturn) &&
-        (wallet.publicKey ? (
+    <div className="rc">
+      <div className="rc-card">
+        <Card colour={colour.key} number={pad(receipt.firstNumber)} of={String(edition.maxPieces)} edition={meta?.kind === "test" ? "T1 · test" : `Ed. ${pad(edition.id)}`} dim={receipt.refunded} priority />
+      </div>
+      <div className="rc-info">
+        <header className="stack" style={{ gap: 16 }}>
           <div className="row">
-            {canRefund && <button className="btn" disabled={!!busy} onClick={() => act("refund")}>{busy ? "Sending…" : `Send the refund of ${usdc(receipt.paid)}`}</button>}
-            {canReturn && <button className="btn" disabled={!!busy} onClick={() => act("return")}>{busy ? "Sending…" : `Send back the help share`}</button>}
+            {meta?.kind === "test" && <span className="chip solid">Test run</span>}
+            <span className="chip">{state.name}</span>
           </div>
-        ) : (
-          <WalletButton label="Connect a wallet to send it" />
-        ))}
-      {error && <p className="warn" role="alert">{error}</p>}
-      <p className="small"><Link href={`/editions/${meta?.slug ?? edition.id}`}>Back to the edition</Link></p>
+          <p className="label">{meta?.title ?? `Edition ${edition.id}`} · {colour.name}</p>
+          <h1 className="next-no">
+            {pad(receipt.firstNumber)}
+            {receipt.pieces > 1 ? `–${pad(last)}` : ""}
+            <small>/ {edition.maxPieces}</small>
+          </h1>
+          <p className="lede">{state.note}</p>
+        </header>
+
+        <ol className="steps" aria-label="Where this piece is">
+          {steps.map((name, i) => (
+            <li key={name} className={`step ${i < at ? "done" : i === at ? "now" : ""}`}>
+              <i />
+              <p>{name}</p>
+            </li>
+          ))}
+        </ol>
+
+        <section className="block">
+          <p className="label">Its help share</p>
+          <p className="ink2">{helpOf(receipt, edition)}</p>
+        </section>
+
+        {(canRefund || canReturn) && (
+          <section className="block">
+            {wallet.publicKey ? (
+              <div className="row">
+                {canRefund && <button className="btn" disabled={!!busy} onClick={() => act("refund")}>{busy ? "Sending…" : `Send the refund of ${usdc(receipt.paid)}`}</button>}
+                {canReturn && <button className="btn" disabled={!!busy} onClick={() => act("return")}>{busy ? "Sending…" : "Send back the help share"}</button>}
+              </div>
+            ) : (
+              <WalletButton label="Connect a wallet to send it" />
+            )}
+            {error && <p className="small warn" role="alert">{error}</p>}
+          </section>
+        )}
+
+        <section className="block">
+          <p className="label">The record</p>
+          <dl className="facts">
+            <dt>Paid</dt>
+            <dd className="mono">{usdc(receipt.paid)}</dd>
+            <dt>Reserved</dt>
+            <dd>{date(receipt.reservedAt)}</dd>
+            <dt>Holder</dt>
+            <dd className="mono"><a href={EXPLORER("address", receipt.buyer)} target="_blank" rel="noreferrer">{short(receipt.buyer)}</a></dd>
+            <dt>Receipt account</dt>
+            <dd className="mono"><a href={EXPLORER("address", receipt.address)} target="_blank" rel="noreferrer">{short(receipt.address)}</a></dd>
+          </dl>
+        </section>
+
+        <p className="small">
+          <Link href={`/editions/${meta?.slug ?? edition.id}`}>
+            <span className="arrow">←</span> Back to the edition
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

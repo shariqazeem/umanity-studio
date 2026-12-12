@@ -13,7 +13,7 @@ function resolve(param: string) {
 
 export default function Page({ params }: PageProps<"/editions/[id]">) {
   return (
-    <Suspense fallback={<p className="muted">Reading the edition…</p>}>
+    <Suspense fallback={<p className="loading">Reading the edition…</p>}>
       {params.then(({ id }) => (
         <EditionLive id={resolve(id)} />
       ))}

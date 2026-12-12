@@ -115,24 +115,26 @@ export function BuyPanel({ edition, onBought }: { edition: EditionView; onBought
 
   if (!open) {
     return (
-      <section className="panel">
-        <p className="muted">{edition.stage === "open" ? (left <= 0 ? "Every piece is reserved." : "Pre-orders have closed.") : "Pre-orders have closed."}</p>
+      <section className="buy">
+        <p className="ink2">{edition.stage === "open" && left <= 0 ? "Every piece is reserved." : "Pre-orders have closed."}</p>
       </section>
     );
   }
 
   if (status.kind === "done") {
     return (
-      <section className="panel" aria-live="polite">
-        <p className="eyebrow">Reserved</p>
-        <p className="big">
+      <section className="buy" aria-live="polite">
+        <p className="label">Reserved</p>
+        <p className="h2">
           {pieceNo(status.number, edition.maxPieces)}
           {pieces > 1 ? `–${status.number + pieces - 1}` : ""} is yours.
         </p>
-        <p className="muted">Your receipt is on Solana. If the edition doesn&apos;t fill, you can take your money back in full.</p>
+        <p className="small ink2">Your receipt is on Solana. If the edition doesn&apos;t fill, you can take your money back in full.</p>
         <div className="row">
-          <Link className="btn" href={`/receipts/${status.receipt}`}>See your receipt</Link>
-          <a className="btn-quiet" href={EXPLORER("tx", status.signature)} target="_blank" rel="noreferrer">Transaction</a>
+          <Link className="btn" href={`/receipts/${status.receipt}`}>
+            See your card <span className="arrow">→</span>
+          </Link>
+          <a className="btn ghost" href={EXPLORER("tx", status.signature)} target="_blank" rel="noreferrer">Transaction</a>
         </div>
       </section>
     );
@@ -143,73 +145,74 @@ export function BuyPanel({ edition, onBought }: { edition: EditionView; onBought
   const quoteError = quote && "error" in quote ? quote.error : null;
   const canPay = !!chosen && (selected === usdcMint || (q?.verdict.ok ?? false)) && status.kind !== "working" && !quoting;
   const fiat = local(need);
+  const payable = holdings?.filter((h) => h.payable) ?? [];
 
   return (
-    <section className="panel">
+    <section className="buy" aria-label="Pre-order">
       <div className="row between">
-        <div>
-          <p className="eyebrow">Pre-order</p>
-          <p className="big">
-            {need} USDC {fiat && <span className="muted small">≈ {fiat}</span>}
-          </p>
+        <div className="price">
+          <b>{need} USDC</b>
+          {fiat && <span>≈ {fiat}</span>}
         </div>
         <div className="stepper" aria-label="Pieces">
           <button onClick={() => setPieces((p) => Math.max(1, p - 1))} disabled={pieces <= 1} aria-label="One fewer">−</button>
-          <span className="mono">{pieces}</span>
+          <span>{pieces}</span>
           <button onClick={() => setPieces((p) => Math.min(Math.min(5, left), p + 1))} disabled={pieces >= Math.min(5, left)} aria-label="One more">+</button>
         </div>
       </div>
 
       {!wallet.publicKey ? (
-        <div className="stack">
-          <p className="muted">Pay in USDC, or with a token you already hold. Any swap happens in the same transaction, so the edition only ever receives USDC.</p>
-          <WalletButton label="Connect a wallet to pay" />
-        </div>
+        <>
+          <p className="small ink2">Pay in USDC, or with a token you already hold. Any swap happens in the same transaction, so the edition only ever receives USDC.</p>
+          <WalletButton label="Connect a wallet to pre-order" />
+        </>
       ) : (
-        <div className="stack">
-          <p className="label">Pay with</p>
-          {holdings === null ? (
-            <p className="muted">Reading your wallet…</p>
-          ) : (
-            <ul className="tokens" role="radiogroup" aria-label="Pay with">
-              {holdings.filter((h) => h.payable).map((h) => (
-                <li key={h.mint}>
-                  <button role="radio" aria-checked={selected === h.mint} className={`token ${selected === h.mint ? "on" : ""}`} onClick={() => setSelected(h.mint)}>
-                    {h.imageUrl ? <img src={h.imageUrl} alt="" width={24} height={24} /> : <span className="dot" />}
-                    <span className="sym">{h.symbol}</span>
-                    <span className="mono muted">{amount(h.uiAmount)}</span>
-                    {h.valueUsd !== null && <span className="mono muted small">{usd(h.valueUsd)}</span>}
-                  </button>
-                </li>
-              ))}
-              {holdings.filter((h) => h.payable).length === 0 && (
-                <li className="muted">Nothing in this wallet can pay {need} USDC yet.</li>
-              )}
-            </ul>
-          )}
-          {holdings && holdings.some((h) => !h.payable) && (
-            <details className="small muted">
-              <summary>Why some tokens aren&apos;t offered</summary>
-              <ul>
-                {holdings.filter((h) => !h.payable).map((h) => (
-                  <li key={h.mint}>{h.symbol}: {h.why}</li>
+        <>
+          <div className="stack" style={{ gap: 10 }}>
+            <p className="label">Pay with</p>
+            {holdings === null ? (
+              <p className="small muted">Reading your wallet…</p>
+            ) : (
+              <ul className="tokens" role="radiogroup" aria-label="Pay with">
+                {payable.map((h) => (
+                  <li key={h.mint}>
+                    <button role="radio" aria-checked={selected === h.mint} className={`token ${selected === h.mint ? "on" : ""}`} onClick={() => setSelected(h.mint)}>
+                      {h.imageUrl ? <img src={h.imageUrl} alt="" width={28} height={28} /> : <span className="coin" />}
+                      <span className="sym">{h.symbol}</span>
+                      <span className="val">
+                        <span className="mono">{amount(h.uiAmount)}</span>
+                        {h.valueUsd !== null && <span className="mono muted tiny">{usd(h.valueUsd)}</span>}
+                      </span>
+                    </button>
+                  </li>
                 ))}
+                {payable.length === 0 && <li className="small ink2">Nothing in this wallet can pay {need} USDC yet.</li>}
               </ul>
-              <p>
-                A token is offered only if CoinGecko prices it, it has at least {compactUsd(POLICY.minLiquidityUsd)} of liquidity, and you hold enough of it.
-              </p>
-            </details>
-          )}
-          {IS_TEST_CHAIN && (
-            <button className="btn-quiet" onClick={faucet}>
-              Get 25 test USDC ({IS_DEVNET ? "devnet" : "local chain"} only)
-            </button>
-          )}
+            )}
+            {holdings && holdings.some((h) => !h.payable) && (
+              <details className="fine">
+                <summary>Why some tokens aren&apos;t offered</summary>
+                <ul className="stack" style={{ gap: 4, marginTop: 8 }}>
+                  {holdings.filter((h) => !h.payable).map((h) => (
+                    <li key={h.mint}>{h.symbol}: {h.why}</li>
+                  ))}
+                </ul>
+                <p style={{ marginTop: 8 }}>
+                  A token is offered only if CoinGecko prices it, it has at least {compactUsd(POLICY.minLiquidityUsd)} of liquidity, and you hold enough of it.
+                </p>
+              </details>
+            )}
+            {IS_TEST_CHAIN && (
+              <button className="btn ghost sm" onClick={faucet} style={{ justifySelf: "start" }}>
+                Get 25 test USDC · {IS_DEVNET ? "devnet" : "local chain"} only
+              </button>
+            )}
+          </div>
 
           {selected && selected !== usdcMint && (
             <div className="quote" aria-live="polite">
-              {quoting && !q && <p className="muted">Finding a fair route…</p>}
-              {quoteError && <p className="warn">{quoteError}</p>}
+              {quoting && !q && <p className="small muted">Finding a fair route…</p>}
+              {quoteError && <p className="small warn">{quoteError}</p>}
               {q && (
                 <>
                   <p>
@@ -226,7 +229,7 @@ export function BuyPanel({ edition, onBought }: { edition: EditionView; onBought
                     <dt>Route</dt>
                     <dd>{q.route.join(" → ") || "direct"} <span className="muted small">via Jupiter</span></dd>
                   </dl>
-                  {!q.verdict.ok && <p className="warn">{q.verdict.reason}</p>}
+                  {!q.verdict.ok && <p className="small warn">{q.verdict.reason}</p>}
                 </>
               )}
             </div>
@@ -239,9 +242,11 @@ export function BuyPanel({ edition, onBought }: { edition: EditionView; onBought
                 ? `Swap and pre-order ${pieceNo(edition.sold + 1, edition.maxPieces)}`
                 : `Pre-order ${pieceNo(edition.sold + 1, edition.maxPieces)}`}
           </button>
-          {status.kind === "error" && <p className="warn" role="alert">{status.text}</p>}
-          {source && <p className="tiny muted">Prices: {source}.</p>}
-        </div>
+          {status.kind === "error" && <p className="small warn" role="alert">{status.text}</p>}
+          <p className="fine">
+            If the edition doesn&apos;t fill by its deadline, you get everything back.{source && <> Prices: {source}.</>}
+          </p>
+        </>
       )}
     </section>
   );

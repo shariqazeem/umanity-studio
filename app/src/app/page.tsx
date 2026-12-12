@@ -1,18 +1,158 @@
 import Link from "next/link";
+import { Card } from "@/components/Card";
+import { BEAR, bearArt, colourOf } from "@/lib/editions";
+
+const RULES = [
+  {
+    title: "Pay in your own money.",
+    body: "USDC, or a token you already hold. CoinGecko prices it and any swap happens in the same transaction, so the edition only ever receives USDC.",
+  },
+  {
+    title: "Doesn't sell? Everyone's refunded.",
+    body: "Every edition has a minimum and a deadline. If it doesn't fill in time, anyone can send each buyer their full refund.",
+  },
+  {
+    title: "The help share waits for proof.",
+    body: "A fixed share of every piece sits in its own vault for one named delivery. It's paid out only once the delivery is filmed and proven, or it goes back to the buyers.",
+  },
+  {
+    title: "No key can move it anywhere else.",
+    body: "Not even ours. The money can go to the proven delivery or back to the people who paid, and nowhere else, because a Solana program says so.",
+  },
+];
 
 export default function Home() {
+  const cherry = colourOf("cherry");
   return (
-    <div className="stack home">
-      <p className="eyebrow">Umanity Studio</p>
-      <h1>Limited editions, sold as pre-orders. A fixed share of every piece is held for one real delivery of help.</h1>
-      <p className="lede">
-        If an edition doesn&apos;t fill, every buyer gets everything back. The help share moves only when the delivery is proven on film,
-        or it goes back to the buyers. A Solana program holds the money and enforces both. No key can send it anywhere else.
-      </p>
-      <div className="row">
-        <Link className="btn" href="/editions/t1">Try the test edition: 1 USDC</Link>
+    <>
+      <section className="hero">
+        <div className="hero-text">
+          <p className="label">Umanity Studio · Edition 001 in preview</p>
+          <h1 className="display">
+            Nothing gets made
+            <br />
+            until it sells.
+          </h1>
+          <p className="lede">
+            Limited-edition collectibles you pre-order in your own money. If an edition doesn&apos;t fill, everyone gets everything back, and a
+            fixed share of every piece waits for one real delivery of help, paid out only on proof.
+          </p>
+          <div className="row">
+            <Link className="btn" href="/editions/001">
+              See Edition 001 <span className="arrow">→</span>
+            </Link>
+            <Link className="btn ghost" href="/editions/t1">
+              Try the test run
+            </Link>
+          </div>
+        </div>
+        <figure className="hero-card">
+          <Card colour="cherry" number="042" edition="Ed. 001" priority sizes="320px" />
+          <figcaption className="tiny muted">The Edition 001 card · an example</figcaption>
+        </figure>
+      </section>
+
+      <figure className="family">
+        <ul className="family-grid">
+          {BEAR.map((b) => (
+            <li key={b.key} style={{ background: b.backdrop }}>
+              <img src={bearArt(b.key, 600)} alt={`The bear in ${b.name.toLowerCase()}`} loading="lazy" />
+              <span>{b.name}</span>
+            </li>
+          ))}
+        </ul>
+        <img
+          className="family-wide"
+          src="/editions/001/family-2400.webp"
+          srcSet="/editions/001/family-1200.webp 1200w, /editions/001/family-2400.webp 2400w"
+          sizes="100vw"
+          alt="The unimpressed bear in six colours: cherry, sky, butter, mint, caramel and gold."
+        />
+      </figure>
+      <div className="caption">
+        <span>Edition 001 · The unimpressed bear</span>
+        <span className="muted">
+          <span className="phone-hide">{BEAR.map((c) => c.name).join(" · ")} · </span>renders, shown as a preview
+        </span>
       </div>
-      <p className="small muted">Edition 001 is in design. It opens for pre-orders only after the press proof exists.</p>
-    </div>
+
+      <section className="section">
+        <div className="section-head">
+          <p className="label">Editions</p>
+          <h2 className="h2">Small numbered runs, one at a time.</h2>
+        </div>
+        <div className="catalogue">
+          <Link href="/editions/001" className="lot">
+            <div className="lot-img" style={{ background: cherry.backdrop }}>
+              <img src={bearArt("cherry", 600)} alt="" />
+            </div>
+            <span className="lot-noCol">001</span>
+            <div className="lot-main">
+              <span className="lot-no wide-hide">001</span>
+              <span className="lot-title">The unimpressed bear</span>
+              <span className="small ink2">Numbered, foil-stamped cards in six colours. The gold is the smallest run.</span>
+            </div>
+            <div className="lot-side">
+              <span className="chip">Preview</span>
+              <span className="small muted">Pre-orders open after the press proof</span>
+            </div>
+            <span className="lot-go arrow">→</span>
+          </Link>
+          <Link href="/editions/t1" className="lot">
+            <div className="lot-img lot-test" aria-hidden>
+              <span>T1</span>
+            </div>
+            <span className="lot-noCol">T1</span>
+            <div className="lot-main">
+              <span className="lot-no wide-hide">T1</span>
+              <span className="lot-title">Test run</span>
+              <span className="small ink2">The whole flow for 1 USDC on a test chain: pay, get a numbered receipt, watch the rules work.</span>
+            </div>
+            <div className="lot-side">
+              <span className="chip">
+                <i className="dot live" /> Live
+              </span>
+              <span className="small muted">Nothing is made or shipped</span>
+            </div>
+            <span className="lot-go arrow">→</span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <p className="label">The rules</p>
+          <h2 className="h2">Written into a Solana program. Nobody can change them, including us.</h2>
+        </div>
+        <ol className="rules">
+          {RULES.map((r, i) => (
+            <li key={r.title} className="rule">
+              <span className="rule-no">0{i + 1}</span>
+              <h3 className="rule-title">{r.title}</h3>
+              <p className="ink2">{r.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="believe">
+        <div className="believe-art" style={{ background: cherry.backdrop }}>
+          <img
+            src="/editions/001/face-cherry-1600.webp"
+            srcSet="/editions/001/face-cherry-900.webp 900w, /editions/001/face-cherry-1600.webp 1600w"
+            sizes="(min-width: 900px) 50vw, 100vw"
+            alt="The bear's face: half-closed eyes, one brow up, a smirk."
+          />
+        </div>
+        <div className="believe-text">
+          <p className="label">The character</p>
+          <h2 className="title">It doesn&apos;t believe it until it sees it.</h2>
+          <p className="lede">
+            Neither does the money. The bear is the studio&apos;s first character: round, unimpressed, never smiling. The help share in every
+            edition is just as hard to impress.
+          </p>
+        </div>
+      </section>
+    </>
   );
 }

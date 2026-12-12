@@ -3,24 +3,24 @@
 import { useCallback, useEffect, useState } from "react";
 import { useConnection } from "@solana/wallet-adapter-react";
 import { EXPLORER } from "@/lib/env";
-import { editionMeta } from "@/lib/editions";
+import { bearArt, bearSrcSet, colourOf, editionMeta } from "@/lib/editions";
 import { fetchEdition, type EditionView } from "@/lib/client/studio";
 import { date, short, timeLeft, usdc } from "@/lib/format";
 import { BuyPanel } from "./BuyPanel";
 
 const STAGE: Record<EditionView["stage"], string> = {
   open: "Taking pre-orders",
-  failed: "Didn't fill: refunds open",
-  inProduction: "Filled: in production",
-  redeemable: "Made: redeemable",
+  failed: "Didn't fill · refunds open",
+  inProduction: "Filled · in production",
+  redeemable: "Made · redeemable",
   complete: "Complete",
 };
 
-const HELP: Record<EditionView["helpState"], string> = {
-  locked: "Held, waiting for proof",
-  proven: "Proof posted, review window running",
-  released: "Paid to the delivery",
-  returning: "No proof by the deadline: going back to buyers",
+const HELP: Record<EditionView["helpState"], { state: string; line: string }> = {
+  locked: { state: "Held", line: "Locked in its own vault until the delivery is filmed and proven. If it isn't proven by the deadline, it goes back to the buyers." },
+  proven: { state: "Proof posted", line: "The delivery film is public. The money moves only after the review window, so anyone can check it first." },
+  released: { state: "Paid to the delivery", line: "The proof stood through its review window, and the help share went to the delivery." },
+  returning: { state: "Going back to buyers", line: "No proof came by the deadline, so each buyer's help share is on its way back to them." },
 };
 
 async function sha256Hex(text: string) {
@@ -31,6 +31,7 @@ async function sha256Hex(text: string) {
 export function EditionLive({ id }: { id: number }) {
   const { connection } = useConnection();
   const meta = editionMeta(id);
+  const c = colourOf(meta?.colour ?? "cherry");
   const [edition, setEdition] = useState<EditionView | null | undefined>(undefined);
   const [termsOk, setTermsOk] = useState<boolean | null>(null);
   const [now, setNow] = useState(() => Date.now() / 1000);
@@ -61,79 +62,133 @@ export function EditionLive({ id }: { id: number }) {
       .catch(() => setTermsOk(false));
   }, [edition, meta]);
 
-  if (edition === undefined) return <p className="muted">Reading the edition from Solana…</p>;
-  if (edition === null) return <p className="muted">This edition isn&apos;t on this network yet.</p>;
+  const art = (
+    <div className="ed-art">
+      <img src={bearArt(c.key)} srcSet={bearSrcSet(c.key)} sizes="(min-width: 980px) 55vw, 100vw" alt={`The unimpressed bear in ${c.name.toLowerCase()}.`} />
+      <p className="tagline">{meta?.kind === "test" ? `Edition 001 in ${c.name.toLowerCase()}, shown for the test run · nothing is made` : `${c.name} · rendered preview`}</p>
+    </div>
+  );
 
+  if (edition === undefined || edition === null) {
+    return (
+      <div className="ed" style={{ "--art-bg": c.backdrop } as React.CSSProperties}>
+        {art}
+        <div className="ed-info">
+          <p className="muted">{edition === undefined ? "Reading the edition from Solana…" : "This edition isn't on this network yet."}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const width = String(edition.maxPieces).length;
+  const pad = (n: number) => String(n).padStart(width, "0");
   const filledPct = Math.min(100, (edition.sold / edition.maxPieces) * 100);
   const minPct = (edition.minPieces / edition.maxPieces) * 100;
+  const open = edition.stage === "open";
   const releasableAt = edition.proofPostedAt + edition.reviewSecs;
+  const help = HELP[edition.helpState];
 
   return (
-    <div className="edition">
-      <header className="stack">
-        {meta?.kind === "test" && <p className="tag">Test edition</p>}
-        <h1>{meta?.name ?? `Edition ${id}`}</h1>
-        {meta && <p className="lede">{meta.line}</p>}
-      </header>
+    <div className="ed" style={{ "--art-bg": c.backdrop } as React.CSSProperties}>
+      {art}
+      <div className="ed-info">
+        <header className="ed-head">
+          <div className="chips">
+            {meta?.kind === "test" && <span className="chip solid">Test run</span>}
+            <span className="chip">
+              <i className={`dot ${open ? "live" : ""}`} /> {STAGE[edition.stage]}
+            </span>
+          </div>
+          {meta?.kind === "test" && <p className="label">T1 · on a test chain</p>}
+          <h1 className="title">{meta?.title ?? `Edition ${id}`}</h1>
+          {meta && <p className="body">{meta.line}</p>}
+        </header>
 
-      <div className="grid">
-        <div className="stack">
-          <section className="panel">
-            <p className="eyebrow">{STAGE[edition.stage]}</p>
-            <div className="meter" aria-label={`${edition.sold} of ${edition.maxPieces} reserved`}>
-              <div className="fill" style={{ width: `${filledPct}%` }} />
-              <div className="min" style={{ left: `${minPct}%` }} title={`Minimum: ${edition.minPieces}`} />
-            </div>
-            <p className="row between small">
-              <span><b className="mono">{edition.sold}</b> of {edition.maxPieces} reserved · needs {edition.minPieces}</span>
-              {edition.stage === "open" && <span className="mono">{timeLeft(edition.deadline, now)} left</span>}
-            </p>
-          </section>
+        <div className="next">
+          <p className="label">{open ? "The next number" : "Reserved"}</p>
+          <p className="next-no">
+            {pad(open ? Math.min(edition.sold + 1, edition.maxPieces) : edition.sold)}
+            <small>/ {edition.maxPieces}</small>
+          </p>
+        </div>
 
-          <section className="panel">
-            <p className="eyebrow">Where each {usdc(edition.price)} goes</p>
-            <div className="split">
-              <span style={{ flex: edition.production }} className="prod">Production {usdc(edition.production)}</span>
-              <span style={{ flex: edition.help }} className="help">Help {usdc(edition.help)}</span>
-              <span style={{ flex: edition.reserve }} className="res">Reserve {usdc(edition.reserve)}</span>
-            </div>
-            <p className="small muted">Fixed in the program when the edition was made. Nobody can change it.</p>
-          </section>
-
-          <section className="panel">
-            <p className="eyebrow">The help share</p>
-            <p className="big mono">{usdc(edition.helpVaultBalance)}</p>
-            <p>{HELP[edition.helpState]}</p>
-            <dl className="facts small">
-              <dt>Paid only to</dt>
-              <dd className="mono"><a href={EXPLORER("address", edition.deliveryPayee)} target="_blank" rel="noreferrer">{short(edition.deliveryPayee)}</a></dd>
-              <dt>Proof due by</dt>
-              <dd>{date(edition.deliveryDeadline)}</dd>
-              <dt>Review window</dt>
-              <dd>{Math.round(edition.reviewSecs / 3600)} hours after proof is posted</dd>
-              {edition.helpState === "proven" && (
-                <>
-                  <dt>Proof</dt>
-                  <dd><a href={edition.proofUri} target="_blank" rel="noreferrer">The delivery film</a> · releasable {date(releasableAt)}</dd>
-                </>
-              )}
-            </dl>
-            {meta && <p className="small muted">{meta.delivery}</p>}
-          </section>
-
-          <section className="small muted stack">
-            <p>
-              Terms: <a href={meta?.terms} target="_blank" rel="noreferrer">read them</a>
-              {termsOk === true && " · their sha256 matches the one stored on Solana"}
-              {termsOk === false && " · warning: they don't match the hash on Solana"}
-            </p>
-            <p>
-              Edition account <a className="mono" href={EXPLORER("address", edition.address)} target="_blank" rel="noreferrer">{short(edition.address)}</a>
-            </p>
-          </section>
+        <div className="progress">
+          <div className="meter" aria-label={`${edition.sold} of ${edition.maxPieces} reserved; it needs ${edition.minPieces}`}>
+            <div className="fill" style={{ width: `${filledPct}%` }} />
+            <div className="min" style={{ left: `${minPct}%` }} />
+          </div>
+          <div className="progress-facts">
+            <span>
+              <b className="tnum">{edition.sold}</b> of {edition.maxPieces} reserved
+              <span className="muted">
+                {" · "}
+                {edition.sold >= edition.minPieces ? `minimum of ${edition.minPieces} reached` : `needs ${edition.minPieces - edition.sold} more to go ahead`}
+              </span>
+            </span>
+            {open && <span className="mono">{timeLeft(edition.deadline, now)} left</span>}
+          </div>
         </div>
 
         <BuyPanel edition={edition} onBought={load} />
+
+        <section className="block">
+          <p className="label">Where each {usdc(edition.price)} goes</p>
+          <div className="split-bar" aria-hidden>
+            <i className="prod" style={{ flex: edition.production }} />
+            <i className="help" style={{ flex: edition.help }} />
+            <i className="res" style={{ flex: edition.reserve }} />
+          </div>
+          <div className="legend">
+            <span><i className="prod" />Making it<b>{usdc(edition.production)}</b></span>
+            <span><i className="help" />Help<b>{usdc(edition.help)}</b></span>
+            <span><i className="res" />Reserve<b>{usdc(edition.reserve)}</b></span>
+          </div>
+          <p className="fine">Fixed in the program when the edition was made. Nobody can change it. The reserve covers damage, losses and refunds until every piece is delivered.</p>
+        </section>
+
+        <section className="block">
+          <div className="block-head">
+            <p className="label">The help share</p>
+            <span className="chip">{help.state}</span>
+          </div>
+          <p className="held-amt">{usdc(edition.helpVaultBalance)}</p>
+          <p className="small ink2">{help.line}</p>
+          <dl className="facts">
+            <dt>Paid only to</dt>
+            <dd className="mono">
+              <a href={EXPLORER("address", edition.deliveryPayee)} target="_blank" rel="noreferrer">{short(edition.deliveryPayee)}</a>
+            </dd>
+            <dt>Proof due by</dt>
+            <dd>{date(edition.deliveryDeadline)}</dd>
+            <dt>Review window</dt>
+            <dd>{Math.round(edition.reviewSecs / 3600)} hours after the proof</dd>
+            {edition.helpState === "proven" && (
+              <>
+                <dt>Proof</dt>
+                <dd>
+                  <a href={edition.proofUri} target="_blank" rel="noreferrer">The delivery film</a> · releasable {date(releasableAt)}
+                </dd>
+              </>
+            )}
+          </dl>
+          {meta && <p className="fine">{meta.delivery}</p>}
+        </section>
+
+        <section className="block">
+          <p className="label">Terms and accounts</p>
+          <dl className="facts">
+            <dt>Terms</dt>
+            <dd>
+              <a href={meta?.terms} target="_blank" rel="noreferrer">Read them</a>
+              {termsOk === true && <span className="muted"> · match the hash on Solana</span>}
+              {termsOk === false && <span className="warn"> · don&apos;t match the hash on Solana</span>}
+            </dd>
+            <dt>Edition account</dt>
+            <dd className="mono">
+              <a href={EXPLORER("address", edition.address)} target="_blank" rel="noreferrer">{short(edition.address)}</a>
+            </dd>
+          </dl>
+        </section>
       </div>
     </div>
   );

@@ -1,27 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WalletReadyState } from "@solana/wallet-adapter-base";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { short } from "@/lib/format";
 
-export function WalletButton({ label = "Connect a wallet" }: { label?: string }) {
+export function WalletButton({ label = "Connect a wallet", compact = false }: { label?: string; compact?: boolean }) {
   const { wallets, select, disconnect, publicKey, connecting, wallet } = useWallet();
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const ready = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
 
   if (publicKey) {
     return (
-      <button className="btn-quiet" onClick={() => disconnect()} title="Disconnect">
-        {wallet?.adapter.icon ? <img src={wallet.adapter.icon} alt="" width={16} height={16} /> : null}
+      <button className={`btn ghost ${compact ? "sm" : ""}`} onClick={() => disconnect()} title="Disconnect">
+        {wallet?.adapter.icon ? <img src={wallet.adapter.icon} alt="" /> : null}
         <span className="mono">{short(publicKey.toBase58())}</span>
       </button>
     );
   }
   return (
-    <div className="relative">
-      <button className="btn" onClick={() => setOpen((o) => !o)} disabled={connecting}>
-        {connecting ? "Connecting…" : label}
+    <div className="relative" ref={box}>
+      <button className={`btn ${compact ? "sm" : "wide"}`} onClick={() => setOpen((o) => !o)} disabled={connecting} aria-expanded={open}>
+        {connecting ? "Connecting…" : compact ? "Connect" : label}
       </button>
       {open && (
         <div className="menu" role="menu">
@@ -42,7 +50,7 @@ export function WalletButton({ label = "Connect a wallet" }: { label?: string })
                 select(w.adapter.name);
               }}
             >
-              <img src={w.adapter.icon} alt="" width={20} height={20} />
+              <img src={w.adapter.icon} alt="" />
               {w.adapter.name}
             </button>
           ))}
