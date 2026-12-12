@@ -24,3 +24,6 @@ export const EXPLORER = (kind: "tx" | "address", id: string) =>
   IS_LOCALNET
     ? `https://explorer.solana.com/${kind}/${id}?cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A8899`
     : `https://solscan.io/${kind === "tx" ? "tx" : "account"}/${id}`;
+
+/** Optional address lookup table holding the studio's fixed accounts, which keeps swap transactions small. */
+export const STUDIO_LOOKUP_TABLE = process.env.NEXT_PUBLIC_STUDIO_LOOKUP_TABLE || "";

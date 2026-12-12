@@ -1,7 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
 import { USDC_DECIMALS, USDC_MINT, SWAPS_ENABLED } from "@/lib/env";
 import { judgeQuote } from "@/lib/policy";
-import { getTokenPrice, getTokens } from "@/lib/server/coingecko";
+import { getTokens } from "@/lib/server/coingecko";
 import { swapInstructions, type JupiterQuote } from "@/lib/server/jupiter";
 
 /**
@@ -23,17 +23,14 @@ export async function POST(req: Request) {
     return Response.json({ error: "Only exact-out swaps into USDC are allowed." }, { status: 400 });
   }
   try {
-    const [tokens, inPrice, usdcPrice] = await Promise.all([
-      getTokens([quote.inputMint]),
-      getTokenPrice(quote.inputMint),
-      getTokenPrice(usdc),
-    ]);
+    const tokens = await getTokens([quote.inputMint, usdc]);
     const token = tokens[quote.inputMint];
+    const usdcPrice = tokens[usdc]?.priceUsd ?? null;
     const verdict = judgeQuote({
       inAmount: quote.inAmount,
       maxInAmount: quote.otherAmountThreshold,
       inDecimals: token?.decimals ?? 0,
-      inPriceUsd: inPrice ?? token?.priceUsd ?? null,
+      inPriceUsd: token?.priceUsd ?? null,
       outAmount: quote.outAmount,
       outDecimals: USDC_DECIMALS,
       outPriceUsd: usdcPrice ?? 1,

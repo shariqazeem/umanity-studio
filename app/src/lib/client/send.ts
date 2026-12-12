@@ -7,9 +7,8 @@ import {
   TransactionMessage,
   VersionedTransaction,
 } from "@solana/web3.js";
-import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import type { WalletContextState } from "@solana/wallet-adapter-react";
-import { USDC_MINT } from "@/lib/env";
+import { STUDIO_LOOKUP_TABLE } from "@/lib/env";
 import { preorderInstruction } from "./studio";
 
 type JupIx = { programId: string; accounts: { pubkey: string; isSigner: boolean; isWritable: boolean }[]; data: string };
@@ -99,18 +98,17 @@ export async function payWithSwap(
   if (!res.ok || swap.error) throw new Error(swap.error || "The swap couldn't be prepared.");
 
   const { ix: preorder, receipt, firstNumber } = await preorderInstruction(connection, buyer, editionId, pieces);
+  const tableAddresses = [...swap.addressLookupTableAddresses, ...(STUDIO_LOOKUP_TABLE ? [STUDIO_LOOKUP_TABLE] : [])];
   const tables = await Promise.all(
-    swap.addressLookupTableAddresses.map(async (a) => (await connection.getAddressLookupTable(new PublicKey(a))).value)
+    tableAddresses.map(async (a) => (await connection.getAddressLookupTable(new PublicKey(a))).value)
   );
   const price = swap.computeBudgetInstructions
     .map(toIx)
     .filter((ix) => ix.data[0] === 3); // keep SetComputeUnitPrice, replace the limit
   const units = (swap.computeUnitLimit ?? 300_000) + 90_000;
-  const usdcAta = getAssociatedTokenAddressSync(USDC_MINT, buyer);
   const instructions = [
     ComputeBudgetProgram.setComputeUnitLimit({ units: Math.min(units, 1_400_000) }),
     ...price,
-    createAssociatedTokenAccountIdempotentInstruction(buyer, usdcAta, buyer, USDC_MINT),
     ...swap.setupInstructions.map(toIx),
     toIx(swap.swapInstruction),
     ...(swap.cleanupInstruction ? [toIx(swap.cleanupInstruction)] : []),

@@ -9,6 +9,7 @@
 //   create-edition --file <edition.json>
 //   status [--edition <id>]     print the config and editions
 //   faucet --to <wallet> [--usdc 25]   localnet only: SOL and test USDC for a wallet
+//   make-alt --edition <id>     a lookup table of the studio's fixed accounts (keeps swap transactions small)
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -157,6 +158,28 @@ async function setupLocal(c) {
   console.log("wrote app/.env.development.local");
 }
 
+async function makeAlt(c, id) {
+  const { AddressLookupTableProgram, TransactionMessage, VersionedTransaction, SystemProgram } = require("@solana/web3.js");
+  const cfg = await c.program.account.config.fetch(c.config);
+  const edition = pda(c.program.programId, Buffer.from("edition"), u64(id));
+  const addresses = [
+    c.program.programId, c.config, edition,
+    pda(c.program.programId, Buffer.from("vault"), edition.toBuffer()),
+    pda(c.program.programId, Buffer.from("help"), edition.toBuffer()),
+    cfg.usdcMint, spl.TOKEN_PROGRAM_ID, SystemProgram.programId,
+  ];
+  const slot = await c.connection.getSlot("finalized");
+  const [create, table] = AddressLookupTableProgram.createLookupTable({ authority: c.admin.publicKey, payer: c.admin.publicKey, recentSlot: slot });
+  const extend = AddressLookupTableProgram.extendLookupTable({ lookupTable: table, authority: c.admin.publicKey, payer: c.admin.publicKey, addresses });
+  const { blockhash } = await c.connection.getLatestBlockhash("confirmed");
+  const msg = new TransactionMessage({ payerKey: c.admin.publicKey, recentBlockhash: blockhash, instructions: [create, extend] }).compileToV0Message();
+  const tx = new VersionedTransaction(msg);
+  tx.sign([c.admin]);
+  const sig = await c.connection.sendTransaction(tx);
+  await c.connection.confirmTransaction(sig, "confirmed");
+  console.log("lookup table", table.toBase58(), "with", addresses.length, "addresses. Set NEXT_PUBLIC_STUDIO_LOOKUP_TABLE to it.");
+}
+
 (async () => {
   const o = args();
   const c = client(o);
@@ -166,6 +189,7 @@ async function setupLocal(c) {
     case "create-edition": return createEdition(c, JSON.parse(fs.readFileSync(o.file, "utf8")));
     case "status": return status(c);
     case "faucet": return faucet(c, o.to, Number(o.usdc || 25));
+    case "make-alt": return makeAlt(c, Number(o.edition || 0));
     default: console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 12).join("\n"));
   }
 })().catch((e) => { console.error(e.message || e); process.exit(1); });

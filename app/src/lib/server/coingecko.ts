@@ -38,7 +38,11 @@ async function get<T>(path: string): Promise<T> {
     if (!DEV_FALLBACK) throw new CoinGeckoError(401, path);
     url = "https://api.geckoterminal.com/api/v2" + path.slice("/onchain".length);
   }
-  const res = await fetch(url, { headers });
+  let res = await fetch(url, { headers });
+  if (res.status === 429) {
+    await new Promise((r) => setTimeout(r, 1500));
+    res = await fetch(url, { headers });
+  }
   if (!res.ok) throw new CoinGeckoError(res.status, path);
   return (await res.json()) as T;
 }
@@ -80,7 +84,7 @@ type MultiResponse = {
 /** Price, liquidity and name for up to 30 Solana tokens per call: /onchain/networks/solana/tokens/multi */
 export async function getTokens(addresses: string[]): Promise<Record<string, TokenData>> {
   "use cache";
-  cacheLife({ stale: 30, revalidate: 30, expire: 600 });
+  cacheLife({ stale: 15, revalidate: 15, expire: 600 });
   const out: Record<string, TokenData> = {};
   const sorted = [...new Set(addresses)].sort();
   for (let i = 0; i < sorted.length; i += 30) {
@@ -101,18 +105,6 @@ export async function getTokens(addresses: string[]): Promise<Record<string, Tok
     }
   }
   return out;
-}
-
-/** A fresh USD price for one token, for the fair-price guard: /onchain/simple/networks/solana/token_price */
-export async function getTokenPrice(address: string): Promise<number | null> {
-  "use cache";
-  cacheLife({ stale: 15, revalidate: 15, expire: 120 });
-  const body = await get<{ data: { attributes: { token_prices: Record<string, string | null> } } }>(
-    `/onchain/simple/networks/solana/token_price/${address}`
-  );
-  const prices = body.data.attributes.token_prices;
-  const hit = prices[address] ?? Object.entries(prices).find(([k]) => k.toLowerCase() === address.toLowerCase())?.[1];
-  return num(hit);
 }
 
 export type TokenSafety = {

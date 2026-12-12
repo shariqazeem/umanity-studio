@@ -1,6 +1,6 @@
 import { USDC_DECIMALS, USDC_MINT, SWAPS_ENABLED } from "@/lib/env";
 import { judgeQuote, POLICY } from "@/lib/policy";
-import { COINGECKO_SOURCE, getTokenPrice, getTokens, getTokenSafety, getTopPools } from "@/lib/server/coingecko";
+import { COINGECKO_SOURCE, getTokens, getTokenSafety, getTopPools } from "@/lib/server/coingecko";
 import { quoteExactOut } from "@/lib/server/jupiter";
 
 const isMint = (s: string | null): s is string => !!s && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
@@ -19,21 +19,21 @@ export async function GET(req: Request) {
   if (inputMint === usdc) return Response.json({ swap: false });
 
   try {
-    const [quote, tokens, inPrice, usdcPrice, safety, pools] = await Promise.all([
+    const [quote, tokens, safety, pools] = await Promise.all([
       quoteExactOut(inputMint, usdc, out, POLICY.slippageBps),
       getTokens([inputMint, usdc]),
-      getTokenPrice(inputMint),
-      getTokenPrice(usdc),
       getTokenSafety(inputMint).catch(() => null),
       getTopPools(inputMint).catch(() => []),
     ]);
     const token = tokens[inputMint];
+    const inPrice = token?.priceUsd ?? null;
+    const usdcPrice = tokens[usdc]?.priceUsd ?? null;
     if (!token) return Response.json({ error: "CoinGecko doesn't know this token." }, { status: 404 });
     const verdict = judgeQuote({
       inAmount: quote.inAmount,
       maxInAmount: quote.otherAmountThreshold,
       inDecimals: token.decimals,
-      inPriceUsd: inPrice ?? token.priceUsd,
+      inPriceUsd: inPrice,
       outAmount: quote.outAmount,
       outDecimals: USDC_DECIMALS,
       outPriceUsd: usdcPrice ?? 1,
@@ -51,7 +51,7 @@ export async function GET(req: Request) {
       quote,
       verdict,
       token,
-      prices: { inUsd: inPrice ?? token.priceUsd, usdcUsd: usdcPrice ?? 1 },
+      prices: { inUsd: inPrice, usdcUsd: usdcPrice ?? 1 },
       safety,
       pools,
       route: quote.routePlan.map((r) => r.swapInfo.label).filter(Boolean),
