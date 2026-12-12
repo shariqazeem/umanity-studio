@@ -1,0 +1,63 @@
+import { USDC_DECIMALS, USDC_MINT, SWAPS_ENABLED } from "@/lib/env";
+import { judgeQuote, POLICY } from "@/lib/policy";
+import { COINGECKO_SOURCE, getTokenPrice, getTokens, getTokenSafety, getTopPools } from "@/lib/server/coingecko";
+import { quoteExactOut } from "@/lib/server/jupiter";
+
+const isMint = (s: string | null): s is string => !!s && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
+
+/**
+ * GET /api/quote?inputMint=<mint>&out=<usdc base units>
+ * A Jupiter route that delivers exactly `out` USDC, checked against CoinGecko's price by the fair-price guard.
+ */
+export async function GET(req: Request) {
+  const params = new URL(req.url).searchParams;
+  const inputMint = params.get("inputMint");
+  const out = params.get("out") ?? "";
+  if (!SWAPS_ENABLED) return Response.json({ error: "Swaps need mainnet." }, { status: 400 });
+  if (!isMint(inputMint) || !/^\d{1,15}$/.test(out)) return Response.json({ error: "Bad request." }, { status: 400 });
+  const usdc = USDC_MINT.toBase58();
+  if (inputMint === usdc) return Response.json({ swap: false });
+
+  try {
+    const [quote, tokens, inPrice, usdcPrice, safety, pools] = await Promise.all([
+      quoteExactOut(inputMint, usdc, out, POLICY.slippageBps),
+      getTokens([inputMint, usdc]),
+      getTokenPrice(inputMint),
+      getTokenPrice(usdc),
+      getTokenSafety(inputMint).catch(() => null),
+      getTopPools(inputMint).catch(() => []),
+    ]);
+    const token = tokens[inputMint];
+    if (!token) return Response.json({ error: "CoinGecko doesn't know this token." }, { status: 404 });
+    const verdict = judgeQuote({
+      inAmount: quote.inAmount,
+      maxInAmount: quote.otherAmountThreshold,
+      inDecimals: token.decimals,
+      inPriceUsd: inPrice ?? token.priceUsd,
+      outAmount: quote.outAmount,
+      outDecimals: USDC_DECIMALS,
+      outPriceUsd: usdcPrice ?? 1,
+    });
+    if (verdict.ok && safety?.honeypot === "yes") {
+      verdict.ok = false;
+      verdict.reason = "CoinGecko flags this token as a honeypot.";
+    }
+    if (verdict.ok && (token.liquidityUsd ?? 0) < POLICY.minLiquidityUsd) {
+      verdict.ok = false;
+      verdict.reason = "This token has too little liquidity to pay with safely.";
+    }
+    return Response.json({
+      swap: true,
+      quote,
+      verdict,
+      token,
+      prices: { inUsd: inPrice ?? token.priceUsd, usdcUsd: usdcPrice ?? 1 },
+      safety,
+      pools,
+      route: quote.routePlan.map((r) => r.swapInfo.label).filter(Boolean),
+      source: COINGECKO_SOURCE,
+    });
+  } catch (e) {
+    return Response.json({ error: (e as Error).message }, { status: 502 });
+  }
+}

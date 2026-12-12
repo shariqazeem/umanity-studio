@@ -1,0 +1,171 @@
+#!/usr/bin/env node
+// Admin tool for Umanity Studio. Never prints a secret key.
+//
+//   node scripts/studio.cjs <command> [--cluster localnet|mainnet] [--keypair path]
+//
+// Commands:
+//   setup-local                 fund the admin, make a test USDC mint, initialize, create the test edition
+//   init --mint <usdc>          initialize the config (upgrade authority only)
+//   create-edition --file <edition.json>
+//   status [--edition <id>]     print the config and editions
+//   faucet --to <wallet> [--usdc 25]   localnet only: SOL and test USDC for a wallet
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const crypto = require("crypto");
+const anchor = require("@coral-xyz/anchor");
+const { Connection, Keypair, PublicKey, LAMPORTS_PER_SOL } = require("@solana/web3.js");
+const spl = require("@solana/spl-token");
+
+const ROOT = path.resolve(__dirname, "..");
+const IDL = JSON.parse(fs.readFileSync(path.join(ROOT, "target/idl/umanity_studio.json"), "utf8"));
+const LOADER = new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111");
+const RPC = {
+  localnet: "http://127.0.0.1:8899",
+  devnet: "https://api.devnet.solana.com",
+  mainnet: process.env.MAINNET_RPC_URL || "https://api.mainnet-beta.solana.com",
+};
+
+function args() {
+  const out = { _: [] };
+  const a = process.argv.slice(2);
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].startsWith("--")) out[a[i].slice(2)] = a[i + 1] && !a[i + 1].startsWith("--") ? a[++i] : true;
+    else out._.push(a[i]);
+  }
+  return out;
+}
+
+function loadKeypair(p) {
+  const file = p.replace(/^~/, os.homedir());
+  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(file, "utf8"))));
+}
+
+const u64 = (n) => new anchor.BN(n).toArrayLike(Buffer, "le", 8);
+const pda = (programId, ...seeds) => PublicKey.findProgramAddressSync(seeds, programId)[0];
+
+function client(opts) {
+  const cluster = opts.cluster || "localnet";
+  const connection = new Connection(RPC[cluster], "confirmed");
+  const admin = loadKeypair(opts.keypair || "~/.config/umanity-studio/dev.json");
+  const provider = new anchor.AnchorProvider(connection, new anchor.Wallet(admin), { commitment: "confirmed" });
+  const program = new anchor.Program(IDL, provider);
+  const config = pda(program.programId, Buffer.from("config"));
+  return { cluster, connection, admin, provider, program, config };
+}
+
+async function init(c, mint) {
+  const programData = pda(LOADER, c.program.programId.toBuffer());
+  await c.program.methods
+    .initialize()
+    .accountsPartial({ admin: c.admin.publicKey, config: c.config, usdcMint: new PublicKey(mint), program: c.program.programId, programData })
+    .rpc();
+  console.log("initialized config", c.config.toBase58(), "usdc", mint);
+}
+
+async function createEdition(c, spec) {
+  const cfg = await c.program.account.config.fetch(c.config);
+  const id = cfg.editionCount.toNumber();
+  const edition = pda(c.program.programId, Buffer.from("edition"), u64(id));
+  const now = Math.floor(Date.now() / 1000);
+  const terms = fs.readFileSync(path.resolve(ROOT, spec.termsFile));
+  const termsHash = Array.from(crypto.createHash("sha256").update(terms).digest());
+  const usd = (x) => new anchor.BN(Math.round(x * 1_000_000));
+  await c.program.methods
+    .createEdition({
+      studio: new PublicKey(spec.studio === "admin" ? c.admin.publicKey : spec.studio),
+      deliveryPayee: new PublicKey(spec.deliveryPayee === "admin" ? c.admin.publicKey : spec.deliveryPayee),
+      price: usd(spec.price),
+      productionShare: usd(spec.production),
+      helpShare: usd(spec.help),
+      reserveShare: usd(spec.reserve),
+      minPieces: spec.minPieces,
+      maxPieces: spec.maxPieces,
+      deadline: new anchor.BN(spec.deadline ? Math.floor(Date.parse(spec.deadline) / 1000) : now + spec.deadlineInDays * 86400),
+      deliveryDeadline: new anchor.BN(
+        spec.deliveryDeadline ? Math.floor(Date.parse(spec.deliveryDeadline) / 1000) : now + spec.deliveryInDays * 86400
+      ),
+      reviewSecs: spec.reviewHours * 3600,
+      termsHash,
+      uri: spec.uri,
+    })
+    .accountsPartial({
+      admin: c.admin.publicKey,
+      config: c.config,
+      edition,
+      vault: pda(c.program.programId, Buffer.from("vault"), edition.toBuffer()),
+      helpVault: pda(c.program.programId, Buffer.from("help"), edition.toBuffer()),
+      usdcMint: cfg.usdcMint,
+      tokenProgram: spl.TOKEN_PROGRAM_ID,
+    })
+    .rpc();
+  console.log(`created edition ${id}`, edition.toBase58(), "terms sha256", Buffer.from(termsHash).toString("hex"));
+  return { id, edition };
+}
+
+async function status(c) {
+  const cfg = await c.program.account.config.fetch(c.config);
+  console.log("config", c.config.toBase58(), { admin: cfg.admin.toBase58(), usdcMint: cfg.usdcMint.toBase58(), paused: cfg.paused, editions: cfg.editionCount.toNumber() });
+  for (let id = 0; id < cfg.editionCount.toNumber(); id++) {
+    const key = pda(c.program.programId, Buffer.from("edition"), u64(id));
+    const e = await c.program.account.edition.fetch(key);
+    console.log(`edition ${id}`, key.toBase58(), {
+      price: e.price.toNumber() / 1e6, sold: e.sold, min: e.minPieces, max: e.maxPieces,
+      stage: Object.keys(e.stage)[0], help: Object.keys(e.help)[0],
+      deadline: new Date(e.deadline.toNumber() * 1000).toISOString(),
+    });
+  }
+}
+
+async function faucet(c, to, usdc) {
+  if (c.cluster !== "localnet") throw new Error("the faucet only runs on localnet");
+  const owner = new PublicKey(to);
+  const cfg = await c.program.account.config.fetch(c.config);
+  const sig = await c.connection.requestAirdrop(owner, 2 * LAMPORTS_PER_SOL);
+  await c.connection.confirmTransaction(sig, "confirmed");
+  const ata = await spl.getOrCreateAssociatedTokenAccount(c.connection, c.admin, cfg.usdcMint, owner);
+  await spl.mintTo(c.connection, c.admin, cfg.usdcMint, ata.address, c.admin, Math.round(usdc * 1e6));
+  console.log(`sent 2 SOL and ${usdc} test USDC to ${to}`);
+}
+
+async function setupLocal(c) {
+  const sig = await c.connection.requestAirdrop(c.admin.publicKey, 100 * LAMPORTS_PER_SOL);
+  await c.connection.confirmTransaction(sig, "confirmed");
+  const mint = await spl.createMint(c.connection, c.admin, c.admin.publicKey, null, 6);
+  await init(c, mint.toBase58());
+  const spec = JSON.parse(fs.readFileSync(path.join(ROOT, "editions/test-edition.json"), "utf8"));
+  spec.deadline = undefined;
+  spec.deliveryDeadline = undefined;
+  spec.deadlineInDays = 7;
+  spec.deliveryInDays = 14;
+  spec.studio = "admin";
+  spec.deliveryPayee = "admin";
+  await createEdition(c, spec);
+  const env = [
+    "# written by scripts/studio.cjs setup-local",
+    "NEXT_PUBLIC_CLUSTER=localnet",
+    "NEXT_PUBLIC_RPC_URL=http://127.0.0.1:8899",
+    `NEXT_PUBLIC_USDC_MINT=${mint.toBase58()}`,
+    `NEXT_PUBLIC_PROGRAM_ID=${c.program.programId.toBase58()}`,
+    "LOCAL_ADMIN_KEYPAIR=~/.config/umanity-studio/dev.json",
+  ].join("\n");
+  const envFile = path.join(ROOT, "app/.env.development.local");
+  const keep = fs.existsSync(envFile)
+    ? fs.readFileSync(envFile, "utf8").split("\n").filter((l) => l && !/^(#|NEXT_PUBLIC_|LOCAL_ADMIN_KEYPAIR)/.test(l))
+    : [];
+  fs.writeFileSync(envFile, [env, ...keep].join("\n") + "\n");
+  console.log("wrote app/.env.development.local");
+}
+
+(async () => {
+  const o = args();
+  const c = client(o);
+  switch (o._[0]) {
+    case "setup-local": return setupLocal(c);
+    case "init": return init(c, o.mint);
+    case "create-edition": return createEdition(c, JSON.parse(fs.readFileSync(o.file, "utf8")));
+    case "status": return status(c);
+    case "faucet": return faucet(c, o.to, Number(o.usdc || 25));
+    default: console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 12).join("\n"));
+  }
+})().catch((e) => { console.error(e.message || e); process.exit(1); });

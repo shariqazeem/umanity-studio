@@ -1,0 +1,16 @@
+{
+  "name": "Test edition T1",
+  "termsFile": "editions/test-edition.md",
+  "uri": "https://umanity.gives/editions/test-1.json",
+  "price": 1,
+  "production": 0.6,
+  "help": 0.3,
+  "reserve": 0.1,
+  "minPieces": 1,
+  "maxPieces": 100,
+  "deadline": "2026-12-21T23:59:00Z",
+  "deliveryDeadline": "2027-01-15T23:59:00Z",
+  "reviewHours": 24,
+  "studio": "TBD",
+  "deliveryPayee": "TBD"
+}
