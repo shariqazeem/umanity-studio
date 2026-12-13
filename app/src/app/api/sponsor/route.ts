@@ -3,6 +3,7 @@ import { latestDay } from "@/lib/day";
 import { BEAR_COLOURS } from "@/lib/day";
 import { collectInstruction, dailyPdas, fetchBear, joinInstruction, onShelf, fetchDaily } from "@/lib/client/daily";
 import { keyFrom } from "@/lib/server/keys";
+import { allow, visitor } from "@/lib/server/limit";
 import { serverConnection } from "@/lib/server/rpc";
 
 /**
@@ -15,6 +16,9 @@ import { serverConnection } from "@/lib/server/rpc";
 export async function POST(req: Request) {
   const sponsor = keyFrom("SPONSOR_KEYPAIR");
   if (!sponsor) return Response.json({ error: "Free collecting isn't set up here yet." }, { status: 503 });
+  const who = visitor(req);
+  if (!allow(`any:${who}`, 60, 10 * 60_000))
+    return Response.json({ error: "Too many requests from this network. Try again in a few minutes." }, { status: 429 });
   const body = (await req.json().catch(() => ({}))) as { owner?: string; colour?: number; collect?: boolean };
   let owner: PublicKey;
   try {
@@ -31,6 +35,8 @@ export async function POST(req: Request) {
     const colour = Number(body.colour);
     if (!Number.isInteger(colour) || colour < 0 || colour >= BEAR_COLOURS.length)
       return Response.json({ error: "Pick a colour for your bear." }, { status: 400 });
+    if (!allow(`bear:${who}`, 20, 60 * 60_000))
+      return Response.json({ error: "Lots of new bears from this network in the last hour. Try again a little later." }, { status: 429 });
     tx.add(await joinInstruction(connection, sponsor.publicKey, owner, colour));
   }
   if (body.collect) {
