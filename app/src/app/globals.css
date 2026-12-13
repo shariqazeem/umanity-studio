@@ -282,8 +282,10 @@ details[open] > summary::before { content: "– "; }
 
 /* ---------- receipt ---------- */
 .rc { display: grid; gap: clamp(32px, 5vw, 72px); padding: clamp(32px, 5vw, 72px) var(--gutter) 96px; align-items: start; }
-@media (min-width: 980px) { .rc { grid-template-columns: minmax(320px, 440px) minmax(0, 560px); justify-content: center; } }
-.rc-card { position: sticky; top: calc(var(--head) + 32px); }
+@media (min-width: 980px) {
+  .rc { grid-template-columns: minmax(320px, 440px) minmax(0, 560px); justify-content: center; }
+  .rc-card { position: sticky; top: calc(var(--head) + 32px); } /* beside the record only; in one column it would cover it */
+}
 .rc-info { display: grid; gap: 36px; }
 .steps { display: grid; gap: 0; }
 .step { display: grid; grid-template-columns: 22px 1fr; gap: 14px; padding-bottom: 18px; position: relative; }
