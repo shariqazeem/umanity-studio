@@ -8,6 +8,10 @@ export const IS_LOCALNET = CLUSTER === "localnet";
 export const IS_DEVNET = CLUSTER === "devnet";
 /** Devnet and the local chain use the studio's own test USDC, which anyone can get from the faucet. */
 export const IS_TEST_CHAIN = CLUSTER !== "mainnet";
+/** The test faucet runs only in development (see /api/faucet), so a deployed test chain has none. */
+export const HAS_FAUCET = IS_TEST_CHAIN && process.env.NODE_ENV === "development";
+/** Foils are sold on mainnet, and on a test chain only where the faucet can hand out test USDC. */
+export const FOILS_OPEN = !IS_TEST_CHAIN || HAS_FAUCET;
 
 /** Set to a browser-safe RPC URL (for example one locked to this domain). Otherwise the app's own /api/rpc proxy is used. */
 export const BROWSER_RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "";

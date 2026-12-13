@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import type { Holding } from "@/app/api/holdings/route";
-import { IS_DEVNET, IS_TEST_CHAIN, USDC_MINT } from "@/lib/env";
+import { HAS_FAUCET, IS_DEVNET, USDC_MINT } from "@/lib/env";
 import { POLICY, type Verdict } from "@/lib/policy";
 import { amount, compactUsd, pct, usd } from "@/lib/format";
 
@@ -133,7 +133,7 @@ export function PayWith({ pay, faucet, faucetLabel }: { pay: PayWithState; fauce
             </p>
           </details>
         )}
-        {IS_TEST_CHAIN && faucet && (
+        {HAS_FAUCET && faucet && (
           <button className="btn ghost sm" onClick={faucet} style={{ justifySelf: "start" }}>
             {faucetLabel ?? `Get 25 test USDC · ${IS_DEVNET ? "devnet" : "local chain"} only`}
           </button>

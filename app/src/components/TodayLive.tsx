@@ -7,7 +7,7 @@ import { PublicKey, Transaction } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { BEAR_COLOURS, REACTIONS, dayStart, isoDate, longDate, type CardDay } from "@/lib/day";
 import { BEAR, colourOf } from "@/lib/editions";
-import { SWAPS_ENABLED } from "@/lib/env";
+import { FOILS_OPEN, SWAPS_ENABLED } from "@/lib/env";
 import { dailyPdas, fetchBear, onShelf, type BearView } from "@/lib/client/daily";
 import { studioProgram } from "@/lib/client/studio";
 import { confirm, explain, payFoil } from "@/lib/client/send";
@@ -231,17 +231,21 @@ export function TodayLive({
                 <div className="stack" style={{ gap: 4 }}>
                   <p className="h3">Make it foil</p>
                   <p className="small ink2">
-                    Numbered, sold only today. {foilPrice} USDC to the studio{SWAPS_ENABLED ? ", in USDC or any token CoinGecko can price" : ""}.
+                    {FOILS_OPEN ? (
+                      <>Numbered, sold only today. {foilPrice} USDC to the studio{SWAPS_ENABLED ? ", in USDC or any token CoinGecko can price" : ""}.</>
+                    ) : (
+                      <>Numbered, {foilPrice} USDC, sold only on its day. Foils open on mainnet.</>
+                    )}
                   </p>
                 </div>
-                {!foiling && (
+                {FOILS_OPEN && !foiling && (
                   <button className="btn sm" onClick={() => setFoiling(true)} disabled={!!busy}>
                     Foil · {foilPrice} USDC
                   </button>
                 )}
               </div>
             )}
-            {foil === null && open && foiling && (
+            {foil === null && open && foiling && FOILS_OPEN && (
               <div className="foil-pay">
                 <PayWith pay={pay} faucet={faucet} />
                 <div className="row">
