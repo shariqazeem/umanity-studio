@@ -30,7 +30,7 @@ export class CoinGeckoError extends Error {
   }
 }
 
-async function get<T>(path: string): Promise<T> {
+export async function coingecko<T>(path: string): Promise<T> {
   let url = BASE + path;
   const headers: Record<string, string> = { accept: "application/json" };
   if (KEY) headers[KEY_HEADER] = KEY;
@@ -89,7 +89,7 @@ export async function getTokens(addresses: string[]): Promise<Record<string, Tok
   const sorted = [...new Set(addresses)].sort();
   for (let i = 0; i < sorted.length; i += 30) {
     const chunk = sorted.slice(i, i + 30);
-    const body = await get<MultiResponse>(`/onchain/networks/solana/tokens/multi/${chunk.join(",")}`);
+    const body = await coingecko<MultiResponse>(`/onchain/networks/solana/tokens/multi/${chunk.join(",")}`);
     for (const { attributes: a } of body.data) {
       out[a.address] = {
         address: a.address,
@@ -120,7 +120,7 @@ export type TokenSafety = {
 export async function getTokenSafety(address: string): Promise<TokenSafety> {
   "use cache";
   cacheLife("hours");
-  const { data } = await get<{
+  const { data } = await coingecko<{
     data: {
       attributes: {
         gt_score?: number | null;
@@ -161,7 +161,7 @@ const tokenOf = (r?: Ref) => r?.data?.id?.replace(/^solana_/, "") ?? "";
 export async function getTopPools(address: string): Promise<Pool[]> {
   "use cache";
   cacheLife("minutes");
-  const body = await get<{
+  const body = await coingecko<{
     data: {
       attributes: { address: string; name: string; reserve_in_usd: string | null; volume_usd?: { h24?: string | null } };
       relationships?: { dex?: Ref; base_token?: Ref; quote_token?: Ref };
@@ -198,7 +198,7 @@ export const FIATS = [
 export async function getUsdcFiat(): Promise<Record<string, number>> {
   "use cache";
   cacheLife("minutes");
-  const body = await get<Record<string, Record<string, number>>>(
+  const body = await coingecko<Record<string, Record<string, number>>>(
     `/simple/price?ids=usd-coin&vs_currencies=${FIATS.join(",")}`
   );
   return body["usd-coin"] ?? {};

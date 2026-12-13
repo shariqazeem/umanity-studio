@@ -113,6 +113,259 @@
       "args": []
     },
     {
+      "name": "buy_foil",
+      "discriminator": [
+        205,
+        40,
+        170,
+        97,
+        135,
+        106,
+        108,
+        174
+      ],
+      "accounts": [
+        {
+          "name": "buyer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "day",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  121
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bear",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  101,
+                  97,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "buyer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "foil",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  111,
+                  105,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "index"
+              },
+              {
+                "kind": "account",
+                "path": "buyer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "buyer_token",
+          "writable": true
+        },
+        {
+          "name": "treasury_token",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint",
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "collect",
+      "discriminator": [
+        208,
+        47,
+        194,
+        155,
+        17,
+        98,
+        82,
+        236
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "bear"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "day",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  121
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bear",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  101,
+                  97,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u32"
+        }
+      ]
+    },
+    {
       "name": "create_edition",
       "discriminator": [
         135,
@@ -304,6 +557,97 @@
       "args": []
     },
     {
+      "name": "join",
+      "discriminator": [
+        206,
+        55,
+        2,
+        106,
+        113,
+        220,
+        17,
+        163
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "bear",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  101,
+                  97,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "colour",
+          "type": "u8"
+        }
+      ]
+    },
+    {
       "name": "mark_fulfilled",
       "discriminator": [
         40,
@@ -374,6 +718,83 @@
         }
       ],
       "args": []
+    },
+    {
+      "name": "open_daily",
+      "discriminator": [
+        198,
+        110,
+        193,
+        206,
+        70,
+        226,
+        153,
+        128
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "DailyArgs"
+            }
+          }
+        },
+        {
+          "name": "first_day",
+          "type": "u32"
+        }
+      ]
     },
     {
       "name": "pay_from_reserve",
@@ -485,6 +906,84 @@
         {
           "name": "amount",
           "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "post_day",
+      "discriminator": [
+        72,
+        81,
+        194,
+        120,
+        115,
+        193,
+        79,
+        117
+      ],
+      "accounts": [
+        {
+          "name": "scribe",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "daily"
+          ]
+        },
+        {
+          "name": "daily",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "day",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  121
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u32"
+        },
+        {
+          "name": "facts",
+          "type": {
+            "defined": {
+              "name": "DayFacts"
+            }
+          }
         }
       ]
     },
@@ -1311,6 +1810,74 @@
       "args": []
     },
     {
+      "name": "set_daily",
+      "discriminator": [
+        151,
+        91,
+        124,
+        36,
+        245,
+        84,
+        67,
+        142
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "DailyArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "set_paused",
       "discriminator": [
         91,
@@ -1455,6 +2022,19 @@
   ],
   "accounts": [
     {
+      "name": "Bear",
+      "discriminator": [
+        46,
+        71,
+        66,
+        229,
+        115,
+        144,
+        246,
+        56
+      ]
+    },
+    {
       "name": "Config",
       "discriminator": [
         155,
@@ -1468,6 +2048,32 @@
       ]
     },
     {
+      "name": "Daily",
+      "discriminator": [
+        78,
+        20,
+        77,
+        207,
+        99,
+        103,
+        132,
+        148
+      ]
+    },
+    {
+      "name": "Day",
+      "discriminator": [
+        132,
+        133,
+        176,
+        230,
+        205,
+        147,
+        21,
+        51
+      ]
+    },
+    {
       "name": "Edition",
       "discriminator": [
         234,
@@ -1478,6 +2084,19 @@
         99,
         235,
         167
+      ]
+    },
+    {
+      "name": "Foil",
+      "discriminator": [
+        52,
+        149,
+        154,
+        27,
+        14,
+        168,
+        241,
+        231
       ]
     },
     {
@@ -1496,6 +2115,45 @@
   ],
   "events": [
     {
+      "name": "BearJoined",
+      "discriminator": [
+        57,
+        94,
+        30,
+        198,
+        121,
+        176,
+        195,
+        205
+      ]
+    },
+    {
+      "name": "DayCollected",
+      "discriminator": [
+        87,
+        132,
+        206,
+        115,
+        155,
+        236,
+        165,
+        139
+      ]
+    },
+    {
+      "name": "DayPosted",
+      "discriminator": [
+        135,
+        5,
+        243,
+        104,
+        241,
+        183,
+        223,
+        181
+      ]
+    },
+    {
       "name": "EditionCreated",
       "discriminator": [
         47,
@@ -1506,6 +2164,19 @@
         104,
         45,
         97
+      ]
+    },
+    {
+      "name": "FoilBought",
+      "discriminator": [
+        35,
+        28,
+        76,
+        216,
+        36,
+        241,
+        27,
+        206
       ]
     },
     {
@@ -1766,9 +2437,119 @@
       "code": 6027,
       "name": "Overflow",
       "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6028,
+      "name": "DayNotOver",
+      "msg": "A day can only be written once it's over"
+    },
+    {
+      "code": 6029,
+      "name": "BeforeFirstDay",
+      "msg": "That day is before the first day a shelf holds"
+    },
+    {
+      "code": 6030,
+      "name": "BadFacts",
+      "msg": "The day's facts don't add up"
+    },
+    {
+      "code": 6031,
+      "name": "BadColour",
+      "msg": "There's no bear in that colour"
+    },
+    {
+      "code": 6032,
+      "name": "DayClosed",
+      "msg": "A day can only be collected on the day after it"
+    },
+    {
+      "code": 6033,
+      "name": "AlreadyCollected",
+      "msg": "This bear already collected that day"
+    },
+    {
+      "code": 6034,
+      "name": "ShelfFull",
+      "msg": "This shelf can't hold that day"
     }
   ],
   "types": [
+    {
+      "name": "Bear",
+      "docs": [
+        "One person's bear: its number, its colour and every day it collected."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "number",
+            "type": "u32"
+          },
+          {
+            "name": "colour",
+            "type": "u8"
+          },
+          {
+            "name": "joined_at",
+            "type": "i64"
+          },
+          {
+            "name": "shelf",
+            "docs": [
+              "One bit per day, counted from `Daily::first_day`."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                128
+              ]
+            }
+          },
+          {
+            "name": "collected",
+            "type": "u32"
+          },
+          {
+            "name": "foils",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BearJoined",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bear",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "number",
+            "type": "u32"
+          },
+          {
+            "name": "colour",
+            "type": "u8"
+          }
+        ]
+      }
+    },
     {
       "name": "Config",
       "docs": [
@@ -1815,6 +2596,260 @@
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Daily",
+      "docs": [
+        "The daily: each day the bear looks back at the market, and anyone with a bear can collect that day."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "scribe",
+            "docs": [
+              "Writes each day's record after the day ends. It can do nothing else."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "docs": [
+              "The studio wallet whose USDC account receives foil money."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "foil_price",
+            "docs": [
+              "What a foil costs, in USDC base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "first_day",
+            "docs": [
+              "The first day a shelf can hold (days since the Unix epoch). It never changes."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "bears",
+            "docs": [
+              "How many bears there are. The next bear's number is one more."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DailyArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "scribe",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "foil_price",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Day",
+      "docs": [
+        "One day's record. Its card is drawn from these facts, and the reaction is the program's, by the rule",
+        "in `reaction_for`, so nobody picks it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "index",
+            "docs": [
+              "Days since the Unix epoch (UTC)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "sol_open",
+            "docs": [
+              "SOL's price when the day opened and closed, and its low and high, in micro-USD."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "sol_close",
+            "type": "u64"
+          },
+          {
+            "name": "sol_low",
+            "type": "u64"
+          },
+          {
+            "name": "sol_high",
+            "type": "u64"
+          },
+          {
+            "name": "sol_volume",
+            "docs": [
+              "SOL traded during the day, in whole USD."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "market_open",
+            "docs": [
+              "The whole crypto market's value when the day opened and closed, in whole USD."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "market_close",
+            "type": "u64"
+          },
+          {
+            "name": "reaction",
+            "docs": [
+              "0 asleep, 1 stare, 2 brow, 3 away. Never impressed."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "facts_hash",
+            "docs": [
+              "sha256 of the day's full facts as published, every number with its CoinGecko source."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "posted_at",
+            "type": "i64"
+          },
+          {
+            "name": "collected",
+            "type": "u32"
+          },
+          {
+            "name": "foils",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DayCollected",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bear",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "number",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DayFacts",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "sol_open",
+            "type": "u64"
+          },
+          {
+            "name": "sol_close",
+            "type": "u64"
+          },
+          {
+            "name": "sol_low",
+            "type": "u64"
+          },
+          {
+            "name": "sol_high",
+            "type": "u64"
+          },
+          {
+            "name": "sol_volume",
+            "type": "u64"
+          },
+          {
+            "name": "market_open",
+            "type": "u64"
+          },
+          {
+            "name": "market_close",
+            "type": "u64"
+          },
+          {
+            "name": "facts_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "DayPosted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "day",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "reaction",
+            "type": "u8"
+          },
+          {
+            "name": "sol_open",
+            "type": "u64"
+          },
+          {
+            "name": "sol_close",
+            "type": "u64"
           }
         ]
       }
@@ -2090,6 +3125,69 @@
                 32
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Foil",
+      "docs": [
+        "One day's card in foil, numbered in the order they sold."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "day",
+            "type": "u32"
+          },
+          {
+            "name": "number",
+            "type": "u32"
+          },
+          {
+            "name": "paid",
+            "type": "u64"
+          },
+          {
+            "name": "bought_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FoilBought",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "foil",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "number",
+            "type": "u32"
+          },
+          {
+            "name": "paid",
+            "type": "u64"
           }
         ]
       }

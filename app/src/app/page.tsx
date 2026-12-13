@@ -1,6 +1,31 @@
 import Link from "next/link";
-import { Card } from "@/components/Card";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { DayTile } from "@/components/DayTile";
+import { TodayLive } from "@/components/TodayLive";
+import { REACTIONS, cardDayOf, latestDay, longDate, moveLine, weekdayOf } from "@/lib/day";
 import { BEAR, bearArt, colourOf } from "@/lib/editions";
+import { usdRatesAt } from "@/lib/server/days";
+import { dailyState, dayView, yearView } from "@/lib/server/today";
+
+const DAILY_RULES = [
+  {
+    title: "One rule draws every card.",
+    body: "How far SOL moved from the day's open to its close picks the bear's reaction. Under 2% it stays asleep, under 5% it doesn't look up, under 10% it gives the market a side-eye, and past that it turns away.",
+  },
+  {
+    title: "Written on Solana by a key that can do nothing else.",
+    body: "Just after midnight UTC the day's facts from CoinGecko are frozen and written on-chain with their hash. The card is drawn from that record, so it can't be changed afterwards, by us or anyone.",
+  },
+  {
+    title: "Collect it while it's new.",
+    body: "Each day can be collected for 24 hours, free, onto your bear's shelf. Then it's gone. Foils are numbered and sold only that day.",
+  },
+  {
+    title: "No token. No points.",
+    body: "Nothing here trades or pays out. A full month on your shelf earns first access to that month's print, and nothing else.",
+  },
+];
 
 const RULES = [
   {
@@ -21,36 +46,74 @@ const RULES = [
   },
 ];
 
+/** The day that just ended, collectable until midnight UTC. Rendered per request: the day turns at midnight. */
+async function Today() {
+  await connection();
+  const index = latestDay();
+  const [daily, view, rates] = await Promise.all([
+    dailyState().catch(() => null),
+    dayView(index),
+    usdRatesAt(index).catch(() => undefined),
+  ]);
+  const days = await yearView(new Date().getUTCFullYear(), daily?.firstDay ?? null).catch(() => []);
+  const recent = days.filter((d) => d.index < index).slice(-12).reverse();
+  if (!view) return null;
+  const r = REACTIONS[view.reaction];
+  return (
+    <>
+      <section className="today">
+        <div className="today-head">
+          <p className="label">
+            {weekdayOf(index)} · {longDate(index)}
+          </p>
+          <h1 className="display">
+            Every day the market <br className="wide-br" />
+            tries to impress the bear.
+          </h1>
+          <p className="lede">
+            One card a day, drawn by one rule from the day&apos;s real market. Collect it free on Solana, in your bear&apos;s colour, for 24 hours.
+            Then it&apos;s gone.
+          </p>
+        </div>
+        <TodayLive
+          day={cardDayOf(view)}
+          rates={rates}
+          written={!!view.record}
+          daily={daily ? { firstDay: daily.firstDay, foilPrice: daily.foilPrice, treasury: daily.treasury, bears: daily.bears } : null}
+        />
+        <p className="today-why small ink2">
+          <b>{r.name}.</b> {moveLine(view.solChange)} {r.why}{" "}
+          <Link href={`/days/${view.date}`}>See the day&apos;s record</Link>
+        </p>
+      </section>
+      {recent.length > 0 && (
+        <section className="strip">
+          <div className="strip-head">
+            <p className="label">The year in bears</p>
+            <Link href="/days" className="small">
+              Every day of {new Date().getUTCFullYear()} <span className="arrow">→</span>
+            </Link>
+          </div>
+          <ul className="strip-row">
+            {recent.map((d) => (
+              <li key={d.index}>
+                <DayTile day={d} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
 export default function Home() {
   const cherry = colourOf("cherry");
   return (
     <>
-      <section className="hero">
-        <div className="hero-text">
-          <p className="label">Umanity Studio · Edition 001 in preview</p>
-          <h1 className="display">
-            Nothing gets made
-            <br />
-            until it sells.
-          </h1>
-          <p className="lede">
-            Limited-edition collectibles you pre-order in your own money. If an edition doesn&apos;t fill, everyone gets everything back, and a
-            fixed share of every piece waits for one real delivery of help, paid out only on proof.
-          </p>
-          <div className="row">
-            <Link className="btn" href="/editions/001">
-              See Edition 001 <span className="arrow">→</span>
-            </Link>
-            <Link className="btn ghost" href="/editions/t1">
-              Try the test run
-            </Link>
-          </div>
-        </div>
-        <figure className="hero-card">
-          <Card colour="cherry" number="042" edition="Ed. 001" priority sizes="320px" />
-          <figcaption className="tiny muted">The Edition 001 card · an example</figcaption>
-        </figure>
-      </section>
+      <Suspense fallback={<section className="today" aria-busy="true" />}>
+        <Today />
+      </Suspense>
 
       <figure className="family">
         <ul className="family-grid">
@@ -78,8 +141,12 @@ export default function Home() {
 
       <section className="section">
         <div className="section-head">
-          <p className="label">Editions</p>
-          <h2 className="h2">Small numbered runs, one at a time.</h2>
+          <p className="label">Make it real · Editions</p>
+          <h2 className="title">Nothing gets made until it sells.</h2>
+          <p className="lede">
+            Limited-edition collectibles you pre-order in your own money. If an edition doesn&apos;t fill, everyone gets everything back, and a
+            fixed share of every piece waits for one real delivery of help, paid out only on proof.
+          </p>
         </div>
         <div className="catalogue">
           <Link href="/editions/001" className="lot">
@@ -121,7 +188,23 @@ export default function Home() {
 
       <section className="section">
         <div className="section-head">
-          <p className="label">The rules</p>
+          <p className="label">The day</p>
+          <h2 className="h2">The market tries to impress the bear every day. It never does.</h2>
+        </div>
+        <ol className="rules">
+          {DAILY_RULES.map((r, i) => (
+            <li key={r.title} className="rule">
+              <span className="rule-no">0{i + 1}</span>
+              <h3 className="rule-title">{r.title}</h3>
+              <p className="ink2">{r.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <p className="label">The editions</p>
           <h2 className="h2">Written into a Solana program. Nobody can change them, including us.</h2>
         </div>
         <ol className="rules">

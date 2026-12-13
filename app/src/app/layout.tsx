@@ -11,7 +11,8 @@ const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--
 
 export const metadata: Metadata = {
   title: "Umanity Studio",
-  description: "Limited-edition collectibles, pre-ordered on Solana. Nothing gets made until it sells, and nothing gets paid until it's proven.",
+  description: "Every day the market tries to impress the bear. It never does. One card a day from the real market, collected on Solana, and limited editions made real.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -27,9 +28,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               Umanity <span>Studio</span>
             </Link>
             <nav className="nav" aria-label="Main">
+              <Link href="/days">The year</Link>
               <Link href="/editions/001">Edition 001</Link>
-              <Link href="/editions/t1">Test run</Link>
-              <Link href="/me" className="wide-only">Your cards</Link>
+              <Link href="/me" className="wide-only">Your shelf</Link>
               <WalletButton compact />
             </nav>
           </header>
@@ -44,7 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <div className="stack">
               <p className="label">Data</p>
               <p>
-                Prices, liquidity and token safety by{" "}
+                Every day&apos;s market, prices, liquidity and token safety by{" "}
                 <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko</a>. Swaps by{" "}
                 <a href="https://jup.ag" target="_blank" rel="noreferrer">Jupiter</a>.
               </p>

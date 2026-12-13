@@ -119,6 +119,259 @@ export type UmanityStudio = {
       "args": []
     },
     {
+      "name": "buyFoil",
+      "discriminator": [
+        205,
+        40,
+        170,
+        97,
+        135,
+        106,
+        108,
+        174
+      ],
+      "accounts": [
+        {
+          "name": "buyer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "day",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  121
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bear",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  101,
+                  97,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "buyer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "foil",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  102,
+                  111,
+                  105,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "index"
+              },
+              {
+                "kind": "account",
+                "path": "buyer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "buyerToken",
+          "writable": true
+        },
+        {
+          "name": "treasuryToken",
+          "writable": true
+        },
+        {
+          "name": "usdcMint",
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "collect",
+      "discriminator": [
+        208,
+        47,
+        194,
+        155,
+        17,
+        98,
+        82,
+        236
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "bear"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "day",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  121
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bear",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  101,
+                  97,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u32"
+        }
+      ]
+    },
+    {
       "name": "createEdition",
       "discriminator": [
         135,
@@ -310,6 +563,97 @@ export type UmanityStudio = {
       "args": []
     },
     {
+      "name": "join",
+      "discriminator": [
+        206,
+        55,
+        2,
+        106,
+        113,
+        220,
+        17,
+        163
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "bear",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  101,
+                  97,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "colour",
+          "type": "u8"
+        }
+      ]
+    },
+    {
       "name": "markFulfilled",
       "discriminator": [
         40,
@@ -380,6 +724,83 @@ export type UmanityStudio = {
         }
       ],
       "args": []
+    },
+    {
+      "name": "openDaily",
+      "discriminator": [
+        198,
+        110,
+        193,
+        206,
+        70,
+        226,
+        153,
+        128
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "dailyArgs"
+            }
+          }
+        },
+        {
+          "name": "firstDay",
+          "type": "u32"
+        }
+      ]
     },
     {
       "name": "payFromReserve",
@@ -491,6 +912,84 @@ export type UmanityStudio = {
         {
           "name": "amount",
           "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "postDay",
+      "discriminator": [
+        72,
+        81,
+        194,
+        120,
+        115,
+        193,
+        79,
+        117
+      ],
+      "accounts": [
+        {
+          "name": "scribe",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "daily"
+          ]
+        },
+        {
+          "name": "daily",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "day",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  121
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u32"
+        },
+        {
+          "name": "facts",
+          "type": {
+            "defined": {
+              "name": "dayFacts"
+            }
+          }
         }
       ]
     },
@@ -1317,6 +1816,74 @@ export type UmanityStudio = {
       "args": []
     },
     {
+      "name": "setDaily",
+      "discriminator": [
+        151,
+        91,
+        124,
+        36,
+        245,
+        84,
+        67,
+        142
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  97,
+                  105,
+                  108,
+                  121
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "dailyArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "setPaused",
       "discriminator": [
         91,
@@ -1461,6 +2028,19 @@ export type UmanityStudio = {
   ],
   "accounts": [
     {
+      "name": "bear",
+      "discriminator": [
+        46,
+        71,
+        66,
+        229,
+        115,
+        144,
+        246,
+        56
+      ]
+    },
+    {
       "name": "config",
       "discriminator": [
         155,
@@ -1474,6 +2054,32 @@ export type UmanityStudio = {
       ]
     },
     {
+      "name": "daily",
+      "discriminator": [
+        78,
+        20,
+        77,
+        207,
+        99,
+        103,
+        132,
+        148
+      ]
+    },
+    {
+      "name": "day",
+      "discriminator": [
+        132,
+        133,
+        176,
+        230,
+        205,
+        147,
+        21,
+        51
+      ]
+    },
+    {
       "name": "edition",
       "discriminator": [
         234,
@@ -1484,6 +2090,19 @@ export type UmanityStudio = {
         99,
         235,
         167
+      ]
+    },
+    {
+      "name": "foil",
+      "discriminator": [
+        52,
+        149,
+        154,
+        27,
+        14,
+        168,
+        241,
+        231
       ]
     },
     {
@@ -1502,6 +2121,45 @@ export type UmanityStudio = {
   ],
   "events": [
     {
+      "name": "bearJoined",
+      "discriminator": [
+        57,
+        94,
+        30,
+        198,
+        121,
+        176,
+        195,
+        205
+      ]
+    },
+    {
+      "name": "dayCollected",
+      "discriminator": [
+        87,
+        132,
+        206,
+        115,
+        155,
+        236,
+        165,
+        139
+      ]
+    },
+    {
+      "name": "dayPosted",
+      "discriminator": [
+        135,
+        5,
+        243,
+        104,
+        241,
+        183,
+        223,
+        181
+      ]
+    },
+    {
       "name": "editionCreated",
       "discriminator": [
         47,
@@ -1512,6 +2170,19 @@ export type UmanityStudio = {
         104,
         45,
         97
+      ]
+    },
+    {
+      "name": "foilBought",
+      "discriminator": [
+        35,
+        28,
+        76,
+        216,
+        36,
+        241,
+        27,
+        206
       ]
     },
     {
@@ -1772,9 +2443,119 @@ export type UmanityStudio = {
       "code": 6027,
       "name": "overflow",
       "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6028,
+      "name": "dayNotOver",
+      "msg": "A day can only be written once it's over"
+    },
+    {
+      "code": 6029,
+      "name": "beforeFirstDay",
+      "msg": "That day is before the first day a shelf holds"
+    },
+    {
+      "code": 6030,
+      "name": "badFacts",
+      "msg": "The day's facts don't add up"
+    },
+    {
+      "code": 6031,
+      "name": "badColour",
+      "msg": "There's no bear in that colour"
+    },
+    {
+      "code": 6032,
+      "name": "dayClosed",
+      "msg": "A day can only be collected on the day after it"
+    },
+    {
+      "code": 6033,
+      "name": "alreadyCollected",
+      "msg": "This bear already collected that day"
+    },
+    {
+      "code": 6034,
+      "name": "shelfFull",
+      "msg": "This shelf can't hold that day"
     }
   ],
   "types": [
+    {
+      "name": "bear",
+      "docs": [
+        "One person's bear: its number, its colour and every day it collected."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "number",
+            "type": "u32"
+          },
+          {
+            "name": "colour",
+            "type": "u8"
+          },
+          {
+            "name": "joinedAt",
+            "type": "i64"
+          },
+          {
+            "name": "shelf",
+            "docs": [
+              "One bit per day, counted from `Daily::first_day`."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                128
+              ]
+            }
+          },
+          {
+            "name": "collected",
+            "type": "u32"
+          },
+          {
+            "name": "foils",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bearJoined",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bear",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "number",
+            "type": "u32"
+          },
+          {
+            "name": "colour",
+            "type": "u8"
+          }
+        ]
+      }
+    },
     {
       "name": "config",
       "docs": [
@@ -1821,6 +2602,260 @@ export type UmanityStudio = {
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "daily",
+      "docs": [
+        "The daily: each day the bear looks back at the market, and anyone with a bear can collect that day."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "scribe",
+            "docs": [
+              "Writes each day's record after the day ends. It can do nothing else."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "docs": [
+              "The studio wallet whose USDC account receives foil money."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "foilPrice",
+            "docs": [
+              "What a foil costs, in USDC base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "firstDay",
+            "docs": [
+              "The first day a shelf can hold (days since the Unix epoch). It never changes."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "bears",
+            "docs": [
+              "How many bears there are. The next bear's number is one more."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dailyArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "scribe",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "foilPrice",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "day",
+      "docs": [
+        "One day's record. Its card is drawn from these facts, and the reaction is the program's, by the rule",
+        "in `reaction_for`, so nobody picks it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "index",
+            "docs": [
+              "Days since the Unix epoch (UTC)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "solOpen",
+            "docs": [
+              "SOL's price when the day opened and closed, and its low and high, in micro-USD."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "solClose",
+            "type": "u64"
+          },
+          {
+            "name": "solLow",
+            "type": "u64"
+          },
+          {
+            "name": "solHigh",
+            "type": "u64"
+          },
+          {
+            "name": "solVolume",
+            "docs": [
+              "SOL traded during the day, in whole USD."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "marketOpen",
+            "docs": [
+              "The whole crypto market's value when the day opened and closed, in whole USD."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "marketClose",
+            "type": "u64"
+          },
+          {
+            "name": "reaction",
+            "docs": [
+              "0 asleep, 1 stare, 2 brow, 3 away. Never impressed."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "factsHash",
+            "docs": [
+              "sha256 of the day's full facts as published, every number with its CoinGecko source."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "postedAt",
+            "type": "i64"
+          },
+          {
+            "name": "collected",
+            "type": "u32"
+          },
+          {
+            "name": "foils",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dayCollected",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bear",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "number",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dayFacts",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "solOpen",
+            "type": "u64"
+          },
+          {
+            "name": "solClose",
+            "type": "u64"
+          },
+          {
+            "name": "solLow",
+            "type": "u64"
+          },
+          {
+            "name": "solHigh",
+            "type": "u64"
+          },
+          {
+            "name": "solVolume",
+            "type": "u64"
+          },
+          {
+            "name": "marketOpen",
+            "type": "u64"
+          },
+          {
+            "name": "marketClose",
+            "type": "u64"
+          },
+          {
+            "name": "factsHash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "dayPosted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "day",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "reaction",
+            "type": "u8"
+          },
+          {
+            "name": "solOpen",
+            "type": "u64"
+          },
+          {
+            "name": "solClose",
+            "type": "u64"
           }
         ]
       }
@@ -2096,6 +3131,69 @@ export type UmanityStudio = {
                 32
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "foil",
+      "docs": [
+        "One day's card in foil, numbered in the order they sold."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "day",
+            "type": "u32"
+          },
+          {
+            "name": "number",
+            "type": "u32"
+          },
+          {
+            "name": "paid",
+            "type": "u64"
+          },
+          {
+            "name": "boughtAt",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "foilBought",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "foil",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "number",
+            "type": "u32"
+          },
+          {
+            "name": "paid",
+            "type": "u64"
           }
         ]
       }

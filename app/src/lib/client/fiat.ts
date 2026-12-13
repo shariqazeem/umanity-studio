@@ -12,7 +12,7 @@ const REGION_CURRENCY: Record<string, string> = {
 };
 const EURO = new Set(["AT", "BE", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PT", "SI", "SK"]);
 
-function localCurrency(): string {
+export function localCurrency(): string {
   if (typeof navigator === "undefined") return "usd";
   for (const tag of navigator.languages ?? [navigator.language]) {
     const region = new Intl.Locale(tag).maximize().region;

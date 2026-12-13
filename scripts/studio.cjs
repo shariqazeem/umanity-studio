@@ -13,6 +13,10 @@
 //   make-alt --edition <id>     a lookup table of the studio's fixed accounts (keeps swap transactions small)
 //   pause | unpause             the emergency stop: no new editions, pre-orders or payouts to the studio
 //                               (refunds, returns and the help release keep working)
+//   open-daily --scribe <pubkey> --treasury <pubkey> [--foil 2] [--first-day YYYY-MM-DD]
+//                               open the daily, once: who writes the days, where foil money goes, the foil
+//                               price in USDC, and the first day a shelf holds (it never changes)
+//   set-daily --scribe <pubkey> --treasury <pubkey> [--foil 2]   change them later
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -119,6 +123,36 @@ async function status(c) {
       deadline: new Date(e.deadline.toNumber() * 1000).toISOString(),
     });
   }
+  const d = await c.program.account.daily.fetchNullable(pda(c.program.programId, Buffer.from("daily")));
+  if (d) console.log("daily", dailyLine(d));
+}
+
+const isoDay = (index) => new Date(index * 86_400_000).toISOString().slice(0, 10);
+const dailyLine = (d) =>
+  `scribe ${d.scribe.toBase58()}, treasury ${d.treasury.toBase58()}, foil ${d.foilPrice.toNumber() / 1e6} USDC, ` +
+  `first day ${isoDay(d.firstDay)}, ${d.bears} bears`;
+
+async function openDaily(c, o, first) {
+  const daily = pda(c.program.programId, Buffer.from("daily"));
+  if (!o.scribe || !o.treasury) throw new Error("--scribe and --treasury are needed");
+  const args = {
+    scribe: new PublicKey(o.scribe),
+    treasury: new PublicKey(o.treasury),
+    foilPrice: new anchor.BN(Math.round(Number(o.foil || 2) * 1e6)),
+  };
+  // Foil money goes to the treasury's USDC account, so it has to exist.
+  const cfg = await c.program.account.config.fetch(c.config);
+  await spl.getOrCreateAssociatedTokenAccount(c.connection, c.admin, cfg.usdcMint, args.treasury);
+  const accounts = { admin: c.admin.publicKey, config: c.config, daily };
+  if (first) {
+    const day = o["first-day"] || new Date().toISOString().slice(0, 10);
+    const index = Math.floor(Date.parse(day + "T00:00:00Z") / 86_400_000);
+    if (!Number.isFinite(index)) throw new Error("--first-day must be YYYY-MM-DD");
+    await c.program.methods.openDaily(args, index).accountsPartial(accounts).rpc();
+  } else {
+    await c.program.methods.setDaily(args).accountsPartial(accounts).rpc();
+  }
+  console.log(`${c.cluster}: the daily ${first ? "is open" : "is updated"}:`, dailyLine(await c.program.account.daily.fetch(daily)));
 }
 
 async function faucet(c, to, usdc) {
@@ -224,6 +258,8 @@ async function makeAlt(c, id) {
     case "make-alt": return makeAlt(c, Number(o.edition || 0));
     case "pause": return setPaused(c, true);
     case "unpause": return setPaused(c, false);
+    case "open-daily": return openDaily(c, o, true);
+    case "set-daily": return openDaily(c, o, false);
     default: {
       const lines = fs.readFileSync(__filename, "utf8").split("\n").slice(1);
       console.log(lines.slice(0, lines.findIndex((l) => !l.startsWith("//"))).join("\n"));
