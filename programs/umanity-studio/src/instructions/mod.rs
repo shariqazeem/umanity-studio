@@ -1,10 +1,12 @@
 pub mod admin;
+pub mod daily;
 pub mod edition;
 pub mod help;
 pub mod preorder;
 pub mod reserve;
 
 pub use admin::*;
+pub use daily::*;
 pub use edition::*;
 pub use help::*;
 pub use preorder::*;

@@ -7,6 +7,10 @@
 //!   deadline, it goes back to the buyers.
 //! - No key, the admin's included, can send help money anywhere else or hold it back. Refunds,
 //!   returns and releases to the fixed payee can't be paused.
+//!
+//! The daily, in between editions: each day's market, written on-chain after the day ends, with the
+//! bear's reaction picked by the program's own rule. Anyone with a bear collects it free the next day,
+//! or buys it in foil.
 use anchor_lang::prelude::*;
 
 pub mod errors;
@@ -84,5 +88,29 @@ pub mod umanity_studio {
 
     pub fn release_reserve(ctx: Context<ReleaseReserve>) -> Result<()> {
         ctx.accounts.handle()
+    }
+
+    pub fn open_daily(ctx: Context<OpenDaily>, args: DailyArgs, first_day: u32) -> Result<()> {
+        ctx.accounts.handle(args, first_day, ctx.bumps.daily)
+    }
+
+    pub fn set_daily(ctx: Context<SetDaily>, args: DailyArgs) -> Result<()> {
+        ctx.accounts.handle(args)
+    }
+
+    pub fn post_day(ctx: Context<PostDay>, index: u32, facts: DayFacts) -> Result<()> {
+        ctx.accounts.handle(index, facts, ctx.bumps.day)
+    }
+
+    pub fn join(ctx: Context<Join>, colour: u8) -> Result<()> {
+        ctx.accounts.handle(colour, ctx.bumps.bear)
+    }
+
+    pub fn collect(ctx: Context<Collect>, index: u32) -> Result<()> {
+        ctx.accounts.handle(index)
+    }
+
+    pub fn buy_foil(ctx: Context<BuyFoil>, index: u32) -> Result<()> {
+        ctx.accounts.handle(index, ctx.bumps.foil)
     }
 }

@@ -537,4 +537,203 @@ describe("umanity-studio", () => {
       assert.ok((await program.account.config.fetch(configPda)).admin.equals(admin.publicKey));
     });
   });
+
+  // The daily writes made-up days and throwaway bears, so it runs on a local chain only: on devnet its record
+  // stays the real one, written by the scribe.
+  describe("the daily", () => {
+    const FOIL = 2 * USDC;
+    const [dailyPda] = PublicKey.findProgramAddressSync([Buffer.from("daily")], program.programId);
+    const dayPda = (index: number) =>
+      PublicKey.findProgramAddressSync([Buffer.from("day"), u32(index)], program.programId)[0];
+    const bearPda = (owner: PublicKey) =>
+      PublicKey.findProgramAddressSync([Buffer.from("bear"), owner.toBuffer()], program.programId)[0];
+    const foilPda = (index: number, owner: PublicKey) =>
+      PublicKey.findProgramAddressSync([Buffer.from("foil"), u32(index), owner.toBuffer()], program.programId)[0];
+    const usd6 = (n: number) => new BN(Math.round(n * 1e6));
+    let today = 0;
+    let firstDay = 0;
+    let treasuryToken: PublicKey;
+
+    const dailyArgs = (foilPrice = FOIL, scribe = admin.publicKey) => ({
+      scribe,
+      treasury: studio.publicKey,
+      foilPrice: new BN(foilPrice),
+    });
+    const facts = (open: number, close: number, more: Partial<Record<"low" | "high", number>> = {}) => ({
+      solOpen: usd6(open),
+      solClose: usd6(close),
+      solLow: usd6(more.low ?? Math.min(open, close)),
+      solHigh: usd6(more.high ?? Math.max(open, close)),
+      solVolume: new BN(4_100_000_000),
+      marketOpen: new BN(3_200_000_000_000),
+      marketClose: new BN(3_150_000_000_000),
+      factsHash: sha256(`day-${open}-${close}`),
+    });
+    const postDay = (index: number, f: ReturnType<typeof facts>, scribe = admin) =>
+      program.methods
+        .postDay(index, f)
+        .accountsPartial({ scribe: scribe.publicKey, daily: dailyPda, day: dayPda(index) })
+        .signers(scribe === admin ? [] : [scribe])
+        .rpc();
+    const join = (owner: Keypair, colour: number, payer: Keypair = owner) =>
+      program.methods
+        .join(colour)
+        .accountsPartial({ payer: payer.publicKey, owner: owner.publicKey, config: configPda, daily: dailyPda, bear: bearPda(owner.publicKey) })
+        .signers(payer === admin ? [owner] : [owner, payer].filter((k, i, a) => a.indexOf(k) === i))
+        .rpc();
+    const collect = (owner: Keypair, index: number, bear = bearPda(owner.publicKey)) =>
+      program.methods
+        .collect(index)
+        .accountsPartial({ owner: owner.publicKey, config: configPda, daily: dailyPda, day: dayPda(index), bear })
+        .signers([owner])
+        .rpc();
+    const buyFoil = (buyer: Keypair, index: number, treasury = treasuryToken) =>
+      program.methods
+        .buyFoil(index)
+        .accountsPartial({
+          buyer: buyer.publicKey,
+          config: configPda,
+          daily: dailyPda,
+          day: dayPda(index),
+          bear: bearPda(buyer.publicKey),
+          foil: foilPda(index, buyer.publicKey),
+          buyerToken: tokenOf.get(buyer.publicKey.toBase58())!,
+          treasuryToken: treasury,
+          usdcMint,
+          tokenProgram: TOKEN_PROGRAM_ID,
+        })
+        .signers([buyer])
+        .rpc();
+    const lamports = (k: PublicKey) => connection.getBalance(k, "confirmed");
+    const shelved = (shelf: number[], index: number) => {
+      const slot = index - firstDay;
+      return (shelf[slot >> 3] & (1 << (slot & 7))) !== 0;
+    };
+
+    before(async function () {
+      if (!local) this.skip();
+      today = Math.floor((await chainTime()) / 86_400);
+      firstDay = today - 30;
+      treasuryToken = tokenOf.get(studio.publicKey.toBase58())!;
+    });
+
+    it("only the admin opens the daily, and only its scribe writes a day", async () => {
+      await expectError(
+        program.methods
+          .openDaily(dailyArgs(), firstDay)
+          .accountsPartial({ admin: stranger.publicKey, config: configPda, daily: dailyPda })
+          .signers([stranger])
+          .rpc(),
+        "ConstraintHasOne"
+      );
+      await expectError(
+        program.methods.openDaily(dailyArgs(0), firstDay).accountsPartial({ admin: admin.publicKey, config: configPda, daily: dailyPda }).rpc(),
+        "ZeroPrice"
+      );
+      await program.methods.openDaily(dailyArgs(), firstDay).accountsPartial({ admin: admin.publicKey, config: configPda, daily: dailyPda }).rpc();
+      const daily = await program.account.daily.fetch(dailyPda);
+      assert.equal(daily.firstDay, firstDay);
+      assert.equal(daily.foilPrice.toNumber(), FOIL);
+      assert.equal(daily.bears, 0);
+
+      await expectError(postDay(today - 1, facts(100, 101), stranger), "ConstraintHasOne");
+      await expectError(
+        program.methods.setDaily(dailyArgs()).accountsPartial({ admin: stranger.publicKey, config: configPda, daily: dailyPda }).signers([stranger]).rpc(),
+        "ConstraintHasOne"
+      );
+    });
+
+    it("writes a day only once it's over, and the program picks the reaction", async () => {
+      await expectError(postDay(today, facts(100, 101)), "DayNotOver");
+      await expectError(postDay(firstDay - 1, facts(100, 101)), "BeforeFirstDay");
+      await expectError(postDay(today - 9, facts(100, 101, { low: 102, high: 99 })), "BadFacts");
+      await expectError(postDay(today - 9, facts(0, 101)), "BadFacts");
+
+      // How far SOL moved from open to close: under 2% asleep, under 5% stare, under 10% brow, else away.
+      const cases: [number, number, number, number][] = [
+        [today - 2, 100, 101.9, 0],
+        [today - 3, 100, 102, 1],
+        [today - 4, 100, 95.1, 1],
+        [today - 5, 100, 107, 2],
+        [today - 6, 100, 90.01, 2],
+        [today - 7, 100, 90, 3],
+        [today - 8, 100, 131, 3],
+      ];
+      for (const [index, open, close, reaction] of cases) {
+        await postDay(index, facts(open, close));
+        assert.equal((await program.account.day.fetch(dayPda(index))).reaction, reaction, `${open} to ${close}`);
+      }
+      await postDay(today - 1, facts(182.4, 176.7, { low: 175.2, high: 184.1 }));
+      const day = await program.account.day.fetch(dayPda(today - 1));
+      assert.equal(day.index, today - 1);
+      assert.equal(day.reaction, 1);
+      assert.equal(day.solLow.toNumber(), 175_200_000);
+      await expectError(postDay(today - 1, facts(182.4, 176.7)), "already in use");
+    });
+
+    it("gives anyone a numbered bear in their colour, and the studio can pay its rent", async () => {
+      await expectError(join(buyer1, 5, admin), "BadColour");
+      const before = await lamports(buyer1.publicKey);
+      await join(buyer1, 0, admin); // the studio pays: the buyer's SOL doesn't move
+      assert.equal(await lamports(buyer1.publicKey), before);
+      const bear = await program.account.bear.fetch(bearPda(buyer1.publicKey));
+      assert.ok(bear.owner.equals(buyer1.publicKey));
+      assert.equal(bear.number, 1);
+      assert.equal(bear.colour, 0);
+
+      await join(buyer2, 3);
+      assert.equal((await program.account.bear.fetch(bearPda(buyer2.publicKey))).number, 2);
+      assert.equal((await program.account.daily.fetch(dailyPda)).bears, 2);
+      await expectError(join(buyer1, 1, admin), "already in use");
+    });
+
+    it("collects a day free, once, and only on the day after it", async () => {
+      const before = await lamports(buyer1.publicKey);
+      await collect(buyer1, today - 1);
+      assert.equal(await lamports(buyer1.publicKey), before); // the studio paid the fee
+      const bear = await program.account.bear.fetch(bearPda(buyer1.publicKey));
+      assert.isTrue(shelved(bear.shelf, today - 1));
+      assert.isFalse(shelved(bear.shelf, today - 2));
+      assert.equal(bear.collected, 1);
+      assert.equal((await program.account.day.fetch(dayPda(today - 1))).collected, 1);
+
+      await expectError(collect(buyer1, today - 1), "AlreadyCollected");
+      await expectError(collect(buyer1, today - 2), "DayClosed");
+      await expectError(collect(stranger, today - 1, bearPda(buyer2.publicKey)), "ConstraintSeeds");
+    });
+
+    it("sells a foil into the treasury, numbered, and it collects the day too", async () => {
+      await expectError(buyFoil(buyer2, today - 1, tokenOf.get(buyer1.publicKey.toBase58())!), "WrongOwner");
+      const [paid, held] = [await balance(buyer2.publicKey), await balance(studio.publicKey)];
+      await buyFoil(buyer2, today - 1);
+      assert.equal(paid - (await balance(buyer2.publicKey)), FOIL);
+      assert.equal((await balance(studio.publicKey)) - held, FOIL);
+      const foil = await program.account.foil.fetch(foilPda(today - 1, buyer2.publicKey));
+      assert.equal(foil.number, 1);
+      assert.equal(foil.day, today - 1);
+      const bear = await program.account.bear.fetch(bearPda(buyer2.publicKey));
+      assert.isTrue(shelved(bear.shelf, today - 1));
+      assert.equal(bear.foils, 1);
+
+      await buyFoil(buyer1, today - 1); // already collected: the foil doesn't count it twice
+      const day = await program.account.day.fetch(dayPda(today - 1));
+      assert.equal(day.foils, 2);
+      assert.equal(day.collected, 2);
+      assert.equal((await program.account.foil.fetch(foilPda(today - 1, buyer1.publicKey))).number, 2);
+      await expectError(buyFoil(buyer2, today - 1), "already in use");
+      await expectError(buyFoil(buyer2, today - 2), "DayClosed");
+    });
+
+    it("a pause stops new bears, collecting and foils, and nothing else changes", async () => {
+      await join(stranger, 4, admin);
+      await setPaused(true);
+      const late = Keypair.generate();
+      await expectError(join(late, 2, admin), "Paused");
+      await expectError(collect(stranger, today - 1), "Paused");
+      await expectError(buyFoil(stranger, today - 1), "Paused");
+      await setPaused(false);
+      await collect(stranger, today - 1);
+      assert.equal((await program.account.day.fetch(dayPda(today - 1))).collected, 3);
+    });
+  });
 });

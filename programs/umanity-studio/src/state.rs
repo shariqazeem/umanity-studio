@@ -5,6 +5,17 @@ pub const EDITION_SEED: &[u8] = b"edition";
 pub const VAULT_SEED: &[u8] = b"vault";
 pub const HELP_SEED: &[u8] = b"help";
 pub const RECEIPT_SEED: &[u8] = b"receipt";
+pub const DAILY_SEED: &[u8] = b"daily";
+pub const DAY_SEED: &[u8] = b"day";
+pub const BEAR_SEED: &[u8] = b"bear";
+pub const FOIL_SEED: &[u8] = b"foil";
+
+/// Days are UTC calendar days, numbered from the Unix epoch.
+pub const DAY_SECS: i64 = 86_400;
+/// A shelf holds one bit per day from the daily's first day: 1,024 days, about two years and nine months.
+pub const SHELF_BYTES: usize = 128;
+/// A bear's colours: cherry, sky, butter, mint, caramel.
+pub const COLOURS: u8 = 5;
 
 pub const MAX_URI_LEN: usize = 200;
 /// The longest review window an edition may set: 30 days.
@@ -135,4 +146,75 @@ pub fn mul(amount: u64, pieces: u32) -> Result<u64> {
     amount
         .checked_mul(pieces as u64)
         .ok_or(error!(crate::errors::StudioError::Overflow))
+}
+
+/// The daily: each day the bear looks back at the market, and anyone with a bear can collect that day.
+#[account]
+#[derive(InitSpace)]
+pub struct Daily {
+    /// Writes each day's record after the day ends. It can do nothing else.
+    pub scribe: Pubkey,
+    /// The studio wallet whose USDC account receives foil money.
+    pub treasury: Pubkey,
+    /// What a foil costs, in USDC base units.
+    pub foil_price: u64,
+    /// The first day a shelf can hold (days since the Unix epoch). It never changes.
+    pub first_day: u32,
+    /// How many bears there are. The next bear's number is one more.
+    pub bears: u32,
+    pub bump: u8,
+}
+
+/// One day's record. Its card is drawn from these facts, and the reaction is the program's, by the rule
+/// in `reaction_for`, so nobody picks it.
+#[account]
+#[derive(InitSpace)]
+pub struct Day {
+    /// Days since the Unix epoch (UTC).
+    pub index: u32,
+    /// SOL's price when the day opened and closed, and its low and high, in micro-USD.
+    pub sol_open: u64,
+    pub sol_close: u64,
+    pub sol_low: u64,
+    pub sol_high: u64,
+    /// SOL traded during the day, in whole USD.
+    pub sol_volume: u64,
+    /// The whole crypto market's value when the day opened and closed, in whole USD.
+    pub market_open: u64,
+    pub market_close: u64,
+    /// 0 asleep, 1 stare, 2 brow, 3 away. Never impressed.
+    pub reaction: u8,
+    /// sha256 of the day's full facts as published, every number with its CoinGecko source.
+    pub facts_hash: [u8; 32],
+    pub posted_at: i64,
+    pub collected: u32,
+    pub foils: u32,
+    pub bump: u8,
+}
+
+/// One person's bear: its number, its colour and every day it collected.
+#[account]
+#[derive(InitSpace)]
+pub struct Bear {
+    pub owner: Pubkey,
+    pub number: u32,
+    pub colour: u8,
+    pub joined_at: i64,
+    /// One bit per day, counted from `Daily::first_day`.
+    pub shelf: [u8; SHELF_BYTES],
+    pub collected: u32,
+    pub foils: u32,
+    pub bump: u8,
+}
+
+/// One day's card in foil, numbered in the order they sold.
+#[account]
+#[derive(InitSpace)]
+pub struct Foil {
+    pub owner: Pubkey,
+    pub day: u32,
+    pub number: u32,
+    pub paid: u64,
+    pub bought_at: i64,
+    pub bump: u8,
 }

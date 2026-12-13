@@ -78,3 +78,36 @@ pub struct ReservePaid {
     pub to: Pubkey,
     pub amount: u64,
 }
+
+#[event]
+pub struct DayPosted {
+    pub day: Pubkey,
+    pub index: u32,
+    pub reaction: u8,
+    pub sol_open: u64,
+    pub sol_close: u64,
+}
+
+#[event]
+pub struct BearJoined {
+    pub bear: Pubkey,
+    pub owner: Pubkey,
+    pub number: u32,
+    pub colour: u8,
+}
+
+#[event]
+pub struct DayCollected {
+    pub bear: Pubkey,
+    pub index: u32,
+    pub number: u32,
+}
+
+#[event]
+pub struct FoilBought {
+    pub foil: Pubkey,
+    pub owner: Pubkey,
+    pub index: u32,
+    pub number: u32,
+    pub paid: u64,
+}

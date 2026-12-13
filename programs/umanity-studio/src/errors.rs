@@ -58,4 +58,18 @@ pub enum StudioError {
     NoPendingAdmin,
     #[msg("Arithmetic overflow")]
     Overflow,
+    #[msg("A day can only be written once it's over")]
+    DayNotOver,
+    #[msg("That day is before the first day a shelf holds")]
+    BeforeFirstDay,
+    #[msg("The day's facts don't add up")]
+    BadFacts,
+    #[msg("There's no bear in that colour")]
+    BadColour,
+    #[msg("A day can only be collected on the day after it")]
+    DayClosed,
+    #[msg("This bear already collected that day")]
+    AlreadyCollected,
+    #[msg("This shelf can't hold that day")]
+    ShelfFull,
 }
