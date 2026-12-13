@@ -61,7 +61,7 @@ export async function GET(req: Request) {
             <span style={{ fontSize: r.name.length > 10 ? 64 : 84, fontWeight: 600, letterSpacing: -2.6, lineHeight: 0.98, color: "#0e0e0f" }}>
               {r.name}.
             </span>
-            <span style={{ marginTop: 24, fontSize: 27, fontWeight: 400, lineHeight: 1.35, color: "#3a3a3f" }}>
+            <span style={{ marginTop: 24, fontSize: 27, fontWeight: 400, lineHeight: 1.35, color: "#3a3a3f", textWrap: "balance" }}>
               {line} {r.why}
             </span>
           </div>
