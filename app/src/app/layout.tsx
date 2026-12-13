@@ -40,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/" className="wordmark">
                 Umanity <span>Studio</span>
               </Link>
-              <p>Limited editions, pre-ordered on Solana. Nothing gets made until it sells, and nothing gets paid until it&apos;s proven.</p>
+              <p>One card a day from the real market, collected on Solana. Limited editions you pre-order, made only once they sell.</p>
             </div>
             <div className="stack">
               <p className="label">Data</p>

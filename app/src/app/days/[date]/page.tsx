@@ -5,9 +5,13 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { DayCard } from "@/components/DayCard";
 import { VerifyHash } from "@/components/VerifyHash";
-import { REACTIONS, cardDayOf, isoDate, latestDay, longDate, moveLine, numbersOf, parseDate, signedPct, sourcesFor, weekdayOf } from "@/lib/day";
+import { REACTIONS, cardDayOf, isoDate, latestDay, longDate, moveLine, numbersOf, parseDate, shortDate, signedPct, sourcesFor, weekdayOf } from "@/lib/day";
 import { EXPLORER } from "@/lib/env";
 import { compactUsd, date as when, short, usd } from "@/lib/format";
+
+/** The whole market to two decimals, as the card shows it ($1.75T). */
+const bigUsd = (n: number) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(n);
 import { usdRatesAt } from "@/lib/server/days";
 import { holderCard } from "@/lib/server/holder";
 import { dailyState, dayView } from "@/lib/server/today";
@@ -105,7 +109,7 @@ async function Day({ params, searchParams }: Props) {
             )}
             <dt>The whole market</dt>
             <dd className="mono">
-              {compactUsd(view.market.open)} → {compactUsd(view.market.close)} · {signedPct(view.marketChange)}
+              {bigUsd(view.market.open)} → {bigUsd(view.market.close)} · {signedPct(view.marketChange)}
             </dd>
           </dl>
         </section>
@@ -170,9 +174,9 @@ async function Day({ params, searchParams }: Props) {
         </section>
 
         <nav className="row between day-nav" aria-label="Days">
-          <Link href={`/days/${isoDate(index - 1)}`}>← {isoDate(index - 1)}</Link>
+          <Link href={`/days/${isoDate(index - 1)}`}>← {shortDate(index - 1)}</Link>
           <Link href="/days">The year</Link>
-          {index < latest ? <Link href={`/days/${isoDate(index + 1)}`}>{isoDate(index + 1)} →</Link> : <span />}
+          {index < latest ? <Link href={`/days/${isoDate(index + 1)}`}>{shortDate(index + 1)} →</Link> : <span />}
         </nav>
       </div>
     </div>
