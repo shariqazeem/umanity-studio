@@ -80,12 +80,17 @@ instructions are built.
 
 ## Run it
 
-Requirements: Rust, the Solana CLI (Agave 4), Anchor 0.31, Node 22.
+Requirements: Rust, the Solana CLI (Agave 4.4.2 or later), Anchor 0.31, Node 22.
+
+Since SIMD-0500 (devnet on 2 Dec 2026, mainnet on 10 Dec 2026), Solana only deploys or upgrades programs built
+as SBPF v3. `scripts/build-program.sh` builds the program that way, and Agave 4.4.2's local validator enforces
+the same rule as devnet and mainnet.
 
 ```bash
 npm install --legacy-peer-deps
-anchor build
-anchor test            # 13 tests on a local validator
+anchor build                 # the IDL and TypeScript types
+scripts/build-program.sh     # the program as SBPF v3, into target/deploy
+anchor test --skip-build     # 13 tests on a local validator
 ```
 
 The app against a local chain, with test USDC and a test wallet:
