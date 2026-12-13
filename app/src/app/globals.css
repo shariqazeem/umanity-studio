@@ -446,3 +446,4 @@ details[open] > summary::before { content: "– "; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; }
 .shelf-day { display: grid; gap: 8px; text-decoration: none; }
 .shelf-day.foil .cell-art { box-shadow: 0 0 0 2px #fff, 0 0 0 3px #b9b9c0; }
+.foil-pay { display: grid; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; }

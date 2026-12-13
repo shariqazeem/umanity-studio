@@ -4,15 +4,15 @@ import { useCallback, useEffect, useState } from "react";
 import { useNow } from "@/lib/client/hooks";
 import { useRouter } from "next/navigation";
 import { PublicKey, Transaction } from "@solana/web3.js";
-import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { BEAR_COLOURS, REACTIONS, dayStart, isoDate, longDate, type CardDay } from "@/lib/day";
 import { BEAR, colourOf } from "@/lib/editions";
-import { IS_TEST_CHAIN, USDC_MINT } from "@/lib/env";
-import { buyFoilInstruction, dailyPdas, fetchBear, onShelf, type BearView } from "@/lib/client/daily";
+import { SWAPS_ENABLED } from "@/lib/env";
+import { dailyPdas, fetchBear, onShelf, type BearView } from "@/lib/client/daily";
 import { studioProgram } from "@/lib/client/studio";
-import { confirm, explain, sendSimple } from "@/lib/client/send";
+import { confirm, explain, payFoil } from "@/lib/client/send";
 import { DayCard } from "./DayCard";
+import { PayWith, usePayWith } from "./PayWith";
 import { WalletButton } from "./WalletButton";
 
 export type DailyInfo = { firstDay: number; foilPrice: number; treasury: string; bears: number };
@@ -56,6 +56,9 @@ export function TodayLive({
   const [busy, setBusy] = useState<"" | "collect" | "foil" | "faucet">("");
   const [error, setError] = useState("");
   const [shared, setShared] = useState(false);
+  const [foiling, setFoiling] = useState(false);
+  const foilPrice = daily?.foilPrice ?? 2;
+  const pay = usePayWith(Math.round(foilPrice * 1e6), foiling);
   const left = useTimeLeft(dayStart(day.index + 2));
 
   const load = useCallback(async () => {
@@ -103,18 +106,12 @@ export function TodayLive({
   }
 
   async function buyFoil() {
-    if (!owner || !daily) return;
+    if (!owner || !daily || !pay.ready) return;
     setBusy("foil");
     setError("");
     try {
-      const have = await connection
-        .getTokenAccountBalance(getAssociatedTokenAddressSync(USDC_MINT, owner))
-        .then((b) => Number(b.value.amount) / 1e6)
-        .catch(() => 0);
-      if (have < daily.foilPrice)
-        throw new Error(`A foil is ${daily.foilPrice} USDC, and this wallet holds ${have.toFixed(2)}.${IS_TEST_CHAIN ? " Get test USDC first." : ""}`);
-      const ix = await buyFoilInstruction(connection, owner, day.index, new PublicKey(daily.treasury));
-      await sendSimple(connection, wallet, [ix]);
+      await payFoil(connection, wallet, day.index, new PublicKey(daily.treasury), pay.swapping ? pay.quote?.quote : undefined);
+      setFoiling(false);
       await load();
       router.refresh();
     } catch (e) {
@@ -131,6 +128,7 @@ export function TodayLive({
     try {
       const res = await fetch("/api/faucet", { method: "POST", body: JSON.stringify({ to: owner.toBase58() }) });
       if (!res.ok) throw new Error("The test faucet isn't available here.");
+      pay.reload();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -232,19 +230,31 @@ export function TodayLive({
               <div className="foil-offer">
                 <div className="stack" style={{ gap: 4 }}>
                   <p className="h3">Make it foil</p>
-                  <p className="small ink2">Numbered, sold only today. {daily?.foilPrice ?? 2} USDC, straight to the studio.</p>
+                  <p className="small ink2">
+                    Numbered, sold only today. {foilPrice} USDC to the studio{SWAPS_ENABLED ? ", in USDC or any token CoinGecko can price" : ""}.
+                  </p>
                 </div>
-                <button className="btn sm" onClick={buyFoil} disabled={!!busy}>
-                  {busy === "foil" ? "Paying…" : `Foil · ${daily?.foilPrice ?? 2} USDC`}
-                </button>
+                {!foiling && (
+                  <button className="btn sm" onClick={() => setFoiling(true)} disabled={!!busy}>
+                    Foil · {foilPrice} USDC
+                  </button>
+                )}
+              </div>
+            )}
+            {foil === null && open && foiling && (
+              <div className="foil-pay">
+                <PayWith pay={pay} faucet={faucet} />
+                <div className="row">
+                  <button className="btn" onClick={buyFoil} disabled={!pay.ready || pay.quoting || !!busy}>
+                    {busy === "foil" ? "Approve it in your wallet…" : busy === "faucet" ? "Sending test USDC…" : pay.swapping ? "Swap and make it foil" : `Pay ${foilPrice} USDC`}
+                  </button>
+                  <button className="btn ghost" onClick={() => setFoiling(false)} disabled={!!busy}>
+                    Not now
+                  </button>
+                </div>
               </div>
             )}
             {foil !== null && <p className="small">Foil No. {String(foil).padStart(2, "0")} of the day is yours.</p>}
-            {IS_TEST_CHAIN && foil === null && open && (
-              <button className="btn ghost sm" onClick={faucet} disabled={!!busy} style={{ justifySelf: "start" }}>
-                {busy === "faucet" ? "Sending…" : "Get test USDC"}
-              </button>
-            )}
           </div>
         )}
 

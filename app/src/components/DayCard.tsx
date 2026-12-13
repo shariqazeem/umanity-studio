@@ -3,21 +3,22 @@
 import { useRef } from "react";
 import { REACTIONS, dayArt, shortDate, signedPct, dayStart, type CardDay } from "@/lib/day";
 import { colourOf } from "@/lib/editions";
-import { useCurrency } from "@/lib/client/hooks";
+import { useCurrency, useLocale } from "@/lib/client/hooks";
 
 const year = (index: number) => new Date(dayStart(index)).getUTCFullYear();
 
 /** USD at the day's own rate into the reader's currency; US dollars when the rate isn't known. */
 function useMoney(rates?: Record<string, number>) {
   const currency = useCurrency();
+  const locale = useLocale();
   const rate = rates?.[currency];
   const code = rate ? currency : "usd";
   const k = rate ?? 1;
   return {
     price: (usd: number) =>
-      new Intl.NumberFormat(undefined, { style: "currency", currency: code.toUpperCase(), maximumFractionDigits: usd * k < 1000 ? 2 : 0 }).format(usd * k),
+      new Intl.NumberFormat(locale, { style: "currency", currency: code.toUpperCase(), maximumFractionDigits: usd * k < 1000 ? 2 : 0 }).format(usd * k),
     big: (usd: number) =>
-      new Intl.NumberFormat(undefined, { style: "currency", currency: code.toUpperCase(), notation: "compact", maximumFractionDigits: 2 }).format(usd * k),
+      new Intl.NumberFormat(locale, { style: "currency", currency: code.toUpperCase(), notation: "compact", maximumFractionDigits: 2 }).format(usd * k),
   };
 }
 

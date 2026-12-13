@@ -10,7 +10,7 @@
 //   create-edition --file <edition.json>
 //   status [--edition <id>]     print the config and editions
 //   faucet --to <wallet> [--usdc 25]   test chains only: a little SOL and test USDC for a wallet
-//   make-alt --edition <id>     a lookup table of the studio's fixed accounts (keeps swap transactions small)
+//   make-alt --edition <id>     a lookup table of the studio's and the daily's fixed accounts (keeps swap transactions small)
 //   pause | unpause             the emergency stop: no new editions, pre-orders or payouts to the studio
 //                               (refunds, returns and the help release keep working)
 //   open-daily --scribe <pubkey> --treasury <pubkey> [--foil 2] [--first-day YYYY-MM-DD]
@@ -233,6 +233,11 @@ async function makeAlt(c, id) {
     pda(c.program.programId, Buffer.from("help"), edition.toBuffer()),
     cfg.usdcMint, spl.TOKEN_PROGRAM_ID, SystemProgram.programId,
   ];
+  // The daily's fixed accounts too, so a foil bought through a swap still fits in one transaction.
+  const daily = pda(c.program.programId, Buffer.from("daily"));
+  const d = await c.program.account.daily.fetchNullable(daily);
+  if (d) addresses.push(daily, spl.getAssociatedTokenAddressSync(cfg.usdcMint, d.treasury));
+  else console.log("No daily yet: open it first to add its accounts, or run make-alt again after.");
   const slot = await c.connection.getSlot("finalized");
   const [create, table] = AddressLookupTableProgram.createLookupTable({ authority: c.admin.publicKey, payer: c.admin.publicKey, recentSlot: slot });
   const extend = AddressLookupTableProgram.extendLookupTable({ lookupTable: table, authority: c.admin.publicKey, payer: c.admin.publicKey, addresses });
