@@ -9,7 +9,7 @@ const HOW = [
   "Pick a colour and pre-order in your own money. Your number is yours straight away.",
   "If the run fills by its deadline, the family press prints the cards and ships them.",
   "If it doesn't fill, everyone gets everything back.",
-  "A fixed share of every card waits for one real delivery of help, and is paid only on proof.",
+  "A fixed share of every card is locked for help, for one organisation named before pre-orders open, and is paid only on proof.",
 ];
 
 /** A rendered shot of the printed card, in two widths. */

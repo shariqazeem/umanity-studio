@@ -37,12 +37,12 @@ const RULES = [
     body: "Every edition has a minimum and a deadline. If it doesn't fill in time, anyone can send each buyer their full refund.",
   },
   {
-    title: "The help share waits for proof.",
-    body: "A fixed share of every piece sits in its own vault for one named delivery. It's paid out only once the delivery is filmed and proven, or it goes back to the buyers.",
+    title: "Help, locked in.",
+    body: "A fixed share of every piece sits in its own vault for one organisation, named before the edition opens. It's paid only after proof is posted and stands through a review window, or it goes back to the buyers.",
   },
   {
     title: "No key can move it anywhere else.",
-    body: "Not even ours. The money can go to the proven delivery or back to the people who paid, and nowhere else, because a Solana program says so.",
+    body: "Not even ours. The help share can go to the named organisation or back to the people who paid, and nowhere else, because a Solana program says so.",
   },
 ];
 
@@ -144,8 +144,8 @@ export default function Home() {
           <p className="label">Make it real · Editions</p>
           <h2 className="title">Nothing gets made until it sells.</h2>
           <p className="lede">
-            Limited-edition collectibles you pre-order in your own money. If an edition doesn&apos;t fill, everyone gets everything back, and a
-            fixed share of every piece waits for one real delivery of help, paid out only on proof.
+            Limited-edition collectibles you pre-order in your own money. If an edition doesn&apos;t fill, everyone gets everything back. A fixed
+            share of every piece is locked for help, paid out only on proof.
           </p>
         </div>
         <div className="catalogue">

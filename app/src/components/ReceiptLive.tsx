@@ -24,11 +24,11 @@ function stateOf(r: ReceiptView, e: EditionView) {
 function helpOf(r: ReceiptView, e: EditionView) {
   const share = usdc(e.help * r.pieces);
   if (r.refunded) return `${share} came back with the refund.`;
-  if (r.helpReturned) return `${share} went back to the buyer: no delivery was proven in time.`;
-  if (e.helpState === "released") return `${share} went to the delivery, after its proof stood for the review window.`;
+  if (r.helpReturned) return `${share} went back to the buyer: no proof stood in time.`;
+  if (e.helpState === "released") return `${share} went to the named organisation, after its proof stood for the review window.`;
   if (e.helpState === "proven") return `${share} is held. Proof is posted and its review window is running.`;
   if (e.helpState === "returning") return `${share} is due back: no proof came by the deadline.`;
-  return `${share} is held in the edition's help vault until a delivery is proven, or it comes back.`;
+  return `${share} is held in the edition's help vault until its proof stands, or it comes back.`;
 }
 
 export function ReceiptLive({ address }: { address: string }) {

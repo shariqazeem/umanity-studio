@@ -17,9 +17,9 @@ const STAGE: Record<EditionView["stage"], string> = {
 };
 
 const HELP: Record<EditionView["helpState"], { state: string; line: string }> = {
-  locked: { state: "Held", line: "Locked in its own vault until the delivery is filmed and proven. If it isn't proven by the deadline, it goes back to the buyers." },
-  proven: { state: "Proof posted", line: "The delivery film is public. The money moves only after the review window, so anyone can check it first." },
-  released: { state: "Paid to the delivery", line: "The proof stood through its review window, and the help share went to the delivery." },
+  locked: { state: "Held", line: "Locked in its own vault until proof is posted and stands. If that doesn't happen by the deadline, it goes back to the buyers." },
+  proven: { state: "Proof posted", line: "The proof is public. The money moves only after the review window, so anyone can check it first." },
+  released: { state: "Paid", line: "The proof stood through its review window, and the help share went to the named organisation." },
   returning: { state: "Going back to buyers", line: "No proof came by the deadline, so each buyer's help share is on its way back to them." },
 };
 
@@ -166,7 +166,7 @@ export function EditionLive({ id }: { id: number }) {
               <>
                 <dt>Proof</dt>
                 <dd>
-                  <a href={edition.proofUri} target="_blank" rel="noreferrer">The delivery film</a> · releasable {date(releasableAt)}
+                  <a href={edition.proofUri} target="_blank" rel="noreferrer">See the proof</a> · releasable {date(releasableAt)}
                 </dd>
               </>
             )}

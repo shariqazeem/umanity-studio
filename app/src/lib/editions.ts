@@ -41,7 +41,7 @@ export const EDITIONS: EditionMeta[] = [
     colour: "cherry",
     terms: "/terms/test-1.md",
     line: "A 1 USDC run of the whole flow on a test chain: pay with what you hold, get a numbered receipt, and watch the help share wait for proof. Nothing is made or shipped.",
-    delivery: "Named before the edition fills. If no delivery is proven by the deadline, each buyer's help share goes back to them.",
+    delivery: "Named before the edition fills. If no proof stands by the deadline, each buyer's help share goes back to them.",
   },
 ];
 
