@@ -102,6 +102,18 @@ node scripts/studio.cjs setup-local      # test USDC, config, test edition T1, a
 cd app && npm install --legacy-peer-deps && npm run dev
 ```
 
+On devnet the program is deployed at the same address. Its admin can run the suite there, against the shared
+config, where every time window is ten times longer because devnet confirms in seconds:
+
+```bash
+node scripts/studio.cjs setup-devnet --cluster devnet --keypair <admin keypair>   # once: test USDC, config, T1
+ANCHOR_PROVIDER_URL=https://api.devnet.solana.com ANCHOR_WALLET=<admin keypair> \
+  npx ts-mocha -p ./tsconfig.json -t 1000000 'tests/**/*.ts'    # 12 tests; initialize is skipped, it already ran
+```
+
+The tests refuse to run on mainnet. If a run is stopped while the studio is paused, `node scripts/studio.cjs
+unpause --cluster devnet` restarts it.
+
 On mainnet, copy `app/.env.example` to `app/.env.local` and fill in the CoinGecko key.
 
 ## Layout
@@ -109,7 +121,7 @@ On mainnet, copy `app/.env.example` to `app/.env.local` and fill in the CoinGeck
 | Path | What |
 | --- | --- |
 | `programs/umanity-studio` | The Anchor program |
-| `tests/` | Program tests (TypeScript, local validator) |
+| `tests/` | Program tests (TypeScript; a local validator, or devnet) |
 | `app/` | The Next.js app: pages, API routes for CoinGecko, Jupiter and RPC |
-| `scripts/studio.cjs` | Admin tool: local setup, initialize, create an edition, lookup table, status |
+| `scripts/studio.cjs` | Admin tool: local and devnet setup, initialize, create an edition, lookup table, status, pause |
 | `editions/` | Each edition's published terms and parameters |

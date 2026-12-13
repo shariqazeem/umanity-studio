@@ -11,6 +11,8 @@
 //   status [--edition <id>]     print the config and editions
 //   faucet --to <wallet> [--usdc 25]   test chains only: a little SOL and test USDC for a wallet
 //   make-alt --edition <id>     a lookup table of the studio's fixed accounts (keeps swap transactions small)
+//   pause | unpause             the emergency stop: no new editions, pre-orders or payouts to the studio
+//                               (refunds, returns and the help release keep working)
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -181,6 +183,12 @@ async function setupDevnet(c) {
   console.log("Use these for the devnet app: NEXT_PUBLIC_CLUSTER=devnet, NEXT_PUBLIC_USDC_MINT=" + mint.toBase58() + ", and the lookup table above.");
 }
 
+async function setPaused(c, paused) {
+  await c.program.methods.setPaused(paused).accountsPartial({ admin: c.admin.publicKey, config: c.config }).rpc();
+  const cfg = await c.program.account.config.fetch(c.config);
+  console.log(`${c.cluster}: the studio is ${cfg.paused ? "paused" : "running"}`);
+}
+
 async function makeAlt(c, id) {
   const { AddressLookupTableProgram, TransactionMessage, VersionedTransaction, SystemProgram } = require("@solana/web3.js");
   const cfg = await c.program.account.config.fetch(c.config);
@@ -214,6 +222,11 @@ async function makeAlt(c, id) {
     case "status": return status(c);
     case "faucet": return faucet(c, o.to, Number(o.usdc || 25));
     case "make-alt": return makeAlt(c, Number(o.edition || 0));
-    default: console.log(fs.readFileSync(__filename, "utf8").split("\n").slice(1, 12).join("\n"));
+    case "pause": return setPaused(c, true);
+    case "unpause": return setPaused(c, false);
+    default: {
+      const lines = fs.readFileSync(__filename, "utf8").split("\n").slice(1);
+      console.log(lines.slice(0, lines.findIndex((l) => !l.startsWith("//"))).join("\n"));
+    }
   }
 })().catch((e) => { console.error(e.message || e); process.exit(1); });

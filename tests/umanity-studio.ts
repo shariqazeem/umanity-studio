@@ -7,7 +7,7 @@ import {
   mintTo,
   TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
-import { Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
+import { Connection, Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 import { assert } from "chai";
 import { createHash } from "crypto";
 import { UmanityStudio } from "../target/types/umanity_studio";
@@ -17,13 +17,26 @@ const PRICE = 35 * USDC;
 const PRODUCTION = 20 * USDC;
 const HELP = 10 * USDC;
 const RESERVE = 5 * USDC;
+const MAINNET_GENESIS = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 
 describe("umanity-studio", () => {
-  const provider = anchor.AnchorProvider.env();
+  // "confirmed", not Anchor's default "processed": on a shared chain a transaction built on a processed blockhash can
+  // land on a fork that's then dropped. And wait out a blockhash's whole life (~60-90 s), not 30 s, for busy RPCs.
+  const env = anchor.AnchorProvider.env();
+  const provider = new anchor.AnchorProvider(
+    new Connection(env.connection.rpcEndpoint, { commitment: "confirmed", confirmTransactionInitialTimeout: 90_000 }),
+    env.wallet,
+    { commitment: "confirmed", preflightCommitment: "confirmed" }
+  );
   anchor.setProvider(provider);
   const program = anchor.workspace.UmanityStudio as Program<UmanityStudio>;
   const connection = provider.connection;
   const admin = (provider.wallet as anchor.Wallet).payer;
+
+  // A local validator confirms in well under a second; devnet takes seconds. So on a shared chain every window the
+  // tests race against (sale deadline, delivery deadline, review window) is ten times longer.
+  const local = /localhost|127\.0\.0\.1/.test(connection.rpcEndpoint);
+  const PACE = local ? 1 : 10;
 
   const studio = Keypair.generate();
   const deliveryPayee = Keypair.generate();
@@ -116,9 +129,9 @@ describe("umanity-studio", () => {
         reserveShare: new BN(reserve),
         minPieces: opts.min,
         maxPieces: opts.max,
-        deadline: new BN(now + opts.deadlineIn),
-        deliveryDeadline: new BN(now + opts.deliveryIn),
-        reviewSecs: opts.reviewSecs,
+        deadline: new BN(now + opts.deadlineIn * PACE),
+        deliveryDeadline: new BN(now + opts.deliveryIn * PACE),
+        reviewSecs: opts.reviewSecs * PACE,
         termsHash: sha256(`edition-${id}-terms`),
         uri: `https://umanity.gives/editions/${id}.json`,
       })
@@ -223,25 +236,32 @@ describe("umanity-studio", () => {
     program.methods.setPaused(paused).accountsPartial({ admin: admin.publicKey, config: configPda }).rpc();
 
   before(async () => {
+    // The tests mint their own test USDC and pay SOL from the admin's wallet: never on mainnet.
+    if ((await connection.getGenesisHash()) === MAINNET_GENESIS) throw new Error("These tests never run on mainnet.");
     // A local validator airdrops freely. Devnet's faucet is rate-limited, so there the admin pays a little SOL
-    // to each test wallet, enough for its fees and receipt rent.
-    const local = /localhost|127\.0\.0\.1/.test(connection.rpcEndpoint);
-    for (const kp of [studio, deliveryPayee, buyer1, buyer2, stranger]) {
-      if (local) {
+    // to each test wallet in one transaction, enough for its fees and receipt rent.
+    const wallets = [studio, deliveryPayee, buyer1, buyer2, stranger];
+    if (local) {
+      for (const kp of wallets) {
         const sig = await connection.requestAirdrop(kp.publicKey, 2 * LAMPORTS_PER_SOL);
         await connection.confirmTransaction(sig, "confirmed");
-      } else {
-        await provider.sendAndConfirm(
-          new Transaction().add(
+      }
+    } else {
+      await provider.sendAndConfirm(
+        new Transaction().add(
+          ...wallets.map((kp) =>
             SystemProgram.transfer({ fromPubkey: admin.publicKey, toPubkey: kp.publicKey, lamports: LAMPORTS_PER_SOL / 20 })
           )
-        );
-      }
+        )
+      );
     }
     // On a shared chain (devnet after `studio.cjs setup-devnet`) the config already exists: reuse its test USDC,
     // whose mint authority is the same admin, and number new editions after the ones already there.
     const existing = await program.account.config.fetchNullable(configPda);
     if (existing) {
+      if (existing.paused) {
+        throw new Error("The studio on this chain is paused. Unpause it first: node scripts/studio.cjs unpause --cluster devnet");
+      }
       configExisted = true;
       usdcMint = existing.usdcMint;
       nextEditionId = existing.editionCount.toNumber();
@@ -255,6 +275,21 @@ describe("umanity-studio", () => {
     for (const kp of [buyer1, buyer2]) {
       await mintTo(connection, admin, usdcMint, tokenOf.get(kp.publicKey.toBase58())!, admin, 1_000 * USDC);
     }
+  });
+
+  // A failing test must never leave a shared chain (devnet) paused, or run by a throwaway admin.
+  afterEach(async () => {
+    const config = await program.account.config.fetchNullable(configPda);
+    if (!config) return;
+    if (config.admin.equals(stranger.publicKey)) {
+      await program.methods
+        .proposeAdmin(admin.publicKey)
+        .accountsPartial({ admin: stranger.publicKey, config: configPda })
+        .signers([stranger])
+        .rpc();
+      await program.methods.acceptAdmin().accountsPartial({ newAdmin: admin.publicKey, config: configPda }).rpc();
+    }
+    if (config.paused) await setPaused(false);
   });
 
   it("only the upgrade authority can initialize", async function () {
@@ -445,7 +480,8 @@ describe("umanity-studio", () => {
       await program.methods.rejectProof().accountsPartial({ admin: admin.publicKey, config: configPda, edition }).rpc();
       const after = await program.account.edition.fetch(edition);
       assert.deepEqual(after.help, { locked: {} });
-      await sleep(1500);
+      // Even after the withdrawn proof's review window would have closed, nothing can be released.
+      await waitPast((await chainTime()) + after.reviewSecs);
       await expectError(releaseHelp(edition), "NoProof");
 
       const payReserve = (to: Keypair) =>
