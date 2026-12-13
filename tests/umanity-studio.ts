@@ -7,7 +7,7 @@ import {
   mintTo,
   TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
-import { Keypair, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
+import { Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 import { assert } from "chai";
 import { createHash } from "crypto";
 import { UmanityStudio } from "../target/types/umanity_studio";
@@ -91,6 +91,7 @@ describe("umanity-studio", () => {
   }
 
   let nextEditionId = 0;
+  let configExisted = false;
 
   async function createEdition(opts: {
     min: number;
@@ -222,11 +223,31 @@ describe("umanity-studio", () => {
     program.methods.setPaused(paused).accountsPartial({ admin: admin.publicKey, config: configPda }).rpc();
 
   before(async () => {
+    // A local validator airdrops freely. Devnet's faucet is rate-limited, so there the admin pays a little SOL
+    // to each test wallet, enough for its fees and receipt rent.
+    const local = /localhost|127\.0\.0\.1/.test(connection.rpcEndpoint);
     for (const kp of [studio, deliveryPayee, buyer1, buyer2, stranger]) {
-      const sig = await connection.requestAirdrop(kp.publicKey, 2 * LAMPORTS_PER_SOL);
-      await connection.confirmTransaction(sig, "confirmed");
+      if (local) {
+        const sig = await connection.requestAirdrop(kp.publicKey, 2 * LAMPORTS_PER_SOL);
+        await connection.confirmTransaction(sig, "confirmed");
+      } else {
+        await provider.sendAndConfirm(
+          new Transaction().add(
+            SystemProgram.transfer({ fromPubkey: admin.publicKey, toPubkey: kp.publicKey, lamports: LAMPORTS_PER_SOL / 20 })
+          )
+        );
+      }
     }
-    usdcMint = await createMint(connection, admin, admin.publicKey, null, 6);
+    // On a shared chain (devnet after `studio.cjs setup-devnet`) the config already exists: reuse its test USDC,
+    // whose mint authority is the same admin, and number new editions after the ones already there.
+    const existing = await program.account.config.fetchNullable(configPda);
+    if (existing) {
+      configExisted = true;
+      usdcMint = existing.usdcMint;
+      nextEditionId = existing.editionCount.toNumber();
+    } else {
+      usdcMint = await createMint(connection, admin, admin.publicKey, null, 6);
+    }
     for (const kp of [studio, deliveryPayee, buyer1, buyer2, stranger]) {
       const ata = await getOrCreateAssociatedTokenAccount(connection, admin, usdcMint, kp.publicKey);
       tokenOf.set(kp.publicKey.toBase58(), ata.address);
@@ -236,7 +257,8 @@ describe("umanity-studio", () => {
     }
   });
 
-  it("only the upgrade authority can initialize", async () => {
+  it("only the upgrade authority can initialize", async function () {
+    if (configExisted) this.skip(); // already initialized on this chain; the account itself now blocks a second init
     await expectError(
       program.methods
         .initialize()
@@ -468,6 +490,15 @@ describe("umanity-studio", () => {
         .rpc();
       await expectError(setPaused(true), "ConstraintHasOne");
       assert.ok((await program.account.config.fetch(configPda)).admin.equals(stranger.publicKey));
+
+      // The new admin hands it back the same way, so a shared chain (devnet) keeps its admin.
+      await program.methods
+        .proposeAdmin(admin.publicKey)
+        .accountsPartial({ admin: stranger.publicKey, config: configPda })
+        .signers([stranger])
+        .rpc();
+      await program.methods.acceptAdmin().accountsPartial({ newAdmin: admin.publicKey, config: configPda }).rpc();
+      assert.ok((await program.account.config.fetch(configPda)).admin.equals(admin.publicKey));
     });
   });
 });
