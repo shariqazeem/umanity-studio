@@ -1,14 +1,16 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { EditionLive } from "@/components/EditionLive";
-import { EDITIONS } from "@/lib/editions";
+import { EDITIONS, editionMeta } from "@/lib/editions";
+import { IS_TEST_CHAIN } from "@/lib/env";
 
+// Test runs live only on test chains: mainnet takes no money for an edition before its press proof.
 function resolve(param: string) {
   const bySlug = EDITIONS.find((e) => e.slug === param);
-  if (bySlug) return bySlug.id;
-  const n = Number(param);
-  if (Number.isInteger(n) && n >= 0) return n;
-  notFound();
+  const n = bySlug ? bySlug.id : Number(param);
+  if (!Number.isInteger(n) || n < 0) notFound();
+  if (editionMeta(n)?.kind === "test" && !IS_TEST_CHAIN) notFound();
+  return n;
 }
 
 export default function Page({ params }: PageProps<"/editions/[id]">) {

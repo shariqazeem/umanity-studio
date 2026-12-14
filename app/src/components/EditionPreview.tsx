@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BEAR, bearArt, bearSrcSet, colourOf } from "@/lib/editions";
 import { Card } from "./Card";
+import { IS_TEST_CHAIN } from "@/lib/env";
 
 const HOW = [
   "Pick a colour and pre-order in your own money. Your number is yours straight away.",
@@ -126,9 +127,11 @@ export function EditionPreview() {
                 </li>
               ))}
             </ol>
-            <Link className="btn" href="/editions/t1" style={{ justifySelf: "start" }}>
-              Try the whole flow in the test run <span className="arrow">→</span>
-            </Link>
+            {IS_TEST_CHAIN && (
+              <Link className="btn" href="/editions/t1" style={{ justifySelf: "start" }}>
+                Try the whole flow in the test run <span className="arrow">→</span>
+              </Link>
+            )}
           </section>
         </div>
       </div>

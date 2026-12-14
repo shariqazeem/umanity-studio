@@ -7,6 +7,7 @@ import { REACTIONS, cardDayOf, latestDay, longDate, moveLine, weekdayOf } from "
 import { BEAR, bearArt, colourOf } from "@/lib/editions";
 import { usdRatesAt } from "@/lib/server/days";
 import { dailyState, dayView, yearView } from "@/lib/server/today";
+import { IS_TEST_CHAIN } from "@/lib/env";
 
 const DAILY_RULES = [
   {
@@ -165,24 +166,26 @@ export default function Home() {
             </div>
             <span className="lot-go arrow">→</span>
           </Link>
-          <Link href="/editions/t1" className="lot">
-            <div className="lot-img lot-test" aria-hidden>
-              <span>T1</span>
-            </div>
-            <span className="lot-noCol">T1</span>
-            <div className="lot-main">
-              <span className="lot-no wide-hide">T1</span>
-              <span className="lot-title">Test run</span>
-              <span className="small ink2">The whole flow for 1 USDC on a test chain: pay, get a numbered receipt, watch the rules work.</span>
-            </div>
-            <div className="lot-side">
-              <span className="chip">
-                <i className="dot live" /> Live
-              </span>
-              <span className="small muted">Nothing is made or shipped</span>
-            </div>
-            <span className="lot-go arrow">→</span>
-          </Link>
+          {IS_TEST_CHAIN && (
+            <Link href="/editions/t1" className="lot">
+              <div className="lot-img lot-test" aria-hidden>
+                <span>T1</span>
+              </div>
+              <span className="lot-noCol">T1</span>
+              <div className="lot-main">
+                <span className="lot-no wide-hide">T1</span>
+                <span className="lot-title">Test run</span>
+                <span className="small ink2">The whole flow for 1 USDC on a test chain: pay, get a numbered receipt, watch the rules work.</span>
+              </div>
+              <div className="lot-side">
+                <span className="chip">
+                  <i className="dot live" /> Live
+                </span>
+                <span className="small muted">Nothing is made or shipped</span>
+              </div>
+              <span className="lot-go arrow">→</span>
+            </Link>
+          )}
         </div>
       </section>
 

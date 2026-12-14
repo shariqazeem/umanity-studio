@@ -9,6 +9,7 @@ import { fetchReceiptsOf, studioProgram, type ReceiptView } from "@/lib/client/s
 import { date, usdc } from "@/lib/format";
 import { Card } from "./Card";
 import { WalletButton } from "./WalletButton";
+import { IS_TEST_CHAIN } from "@/lib/env";
 
 type Row = ReceiptView & { editionId: number; maxPieces: number };
 
@@ -64,9 +65,11 @@ export function MyReceipts() {
       <div className="stack" style={{ gap: 40 }}>
         <div className="stack">
           <p className="ink2">No cards in this wallet yet.</p>
-          <Link className="btn" href="/editions/t1" style={{ justifySelf: "start" }}>
-            Try the test run <span className="arrow">→</span>
-          </Link>
+          {IS_TEST_CHAIN && (
+            <Link className="btn" href="/editions/t1" style={{ justifySelf: "start" }}>
+              Try the test run <span className="arrow">→</span>
+            </Link>
+          )}
         </div>
         <Slots />
       </div>
