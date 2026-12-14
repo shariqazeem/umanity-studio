@@ -22,7 +22,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { date } = await params;
   const { b } = await searchParams;
   const index = parseDate(date);
-  if (index === null) return { title: "Umanity Studio" };
+  if (index === null) return { title: "Umanity" };
   const og = `/api/og/day?d=${date}${b ? `&b=${encodeURIComponent(b)}` : ""}`;
   const title = `${longDate(index)} · Umanity`;
   const description = "Every day the market tries to impress the bear. It never does. One card a day, drawn from the day's real market.";

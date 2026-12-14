@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  Umanity Studio. Ink on white; colour belongs to the objects, never to the interface.
+  Umanity. Ink on white; colour belongs to the objects, never to the interface.
   Type: Jost for everything people read, DM Mono for data (amounts, addresses, clocks).
 */
 :root {
@@ -71,12 +71,11 @@ button { font: inherit; color: inherit; }
   padding: 0 var(--gutter); background: var(--paper); border-bottom: 1px solid var(--line);
 }
 .wordmark { font-size: 19px; font-weight: 600; letter-spacing: -0.025em; text-decoration: none; white-space: nowrap; }
-.wordmark span { font-weight: 400; color: var(--muted); }
 .nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 32px); font-size: 15px; }
 .nav > a { text-decoration: none; color: var(--ink-2); white-space: nowrap; }
 .nav > a:hover { color: var(--ink); }
 @media (max-width: 720px) { .nav .wide-only { display: none; } .nav { font-size: 14px; gap: 14px; } }
-@media (max-width: 420px) { .wordmark.top-mark span { display: none; } .top { gap: 12px; } }
+@media (max-width: 420px) { .top { gap: 12px; } }
 
 .foot {
   margin-top: 0; border-top: 1px solid var(--line); padding: 40px var(--gutter) 56px;

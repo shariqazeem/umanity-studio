@@ -1,4 +1,4 @@
-# Umanity Studio · Test edition T1
+# Umanity · Test edition T1
 
 **This is a test edition.** It exists to prove the whole flow on Solana mainnet with small, real money.
 It is not Edition 001 and no physical piece is made for it.

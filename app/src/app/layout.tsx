@@ -10,7 +10,7 @@ const jost = Jost({ subsets: ["latin"], variable: "--font-jost", display: "swap"
 const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Umanity Studio",
+  title: "Umanity",
   description: "Every day the market tries to impress the bear. It never does. One card a day from the real market, collected on Solana, and limited editions made real.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
 };
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {IS_DEVNET && <p className="bar">Solana devnet · nothing here is real money</p>}
           <header className="top">
             <Link href="/" className="wordmark top-mark">
-              Umanity <span>Studio</span>
+              Umanity
             </Link>
             <nav className="nav" aria-label="Main">
               <Link href="/days">The year</Link>
@@ -38,7 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <footer className="foot">
             <div className="stack">
               <Link href="/" className="wordmark">
-                Umanity <span>Studio</span>
+                Umanity
               </Link>
               <p>One card a day from the real market, collected on Solana. Limited editions you pre-order, made only once they sell.</p>
             </div>
