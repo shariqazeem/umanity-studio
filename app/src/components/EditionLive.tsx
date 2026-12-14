@@ -36,12 +36,20 @@ export function EditionLive({ id }: { id: number }) {
   const [termsOk, setTermsOk] = useState<boolean | null>(null);
   const [now, setNow] = useState(() => Date.now() / 1000);
 
+  // A failed read is asked again, and a refresh that still fails keeps what's already shown: only an answer from
+  // Solana that the edition doesn't exist says so.
+  const [unreachable, setUnreachable] = useState(false);
   const load = useCallback(async () => {
-    try {
-      setEdition(await fetchEdition(connection, id));
-    } catch {
-      setEdition(null);
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        setEdition(await fetchEdition(connection, id));
+        setUnreachable(false);
+        return;
+      } catch {
+        if (attempt < 3) await new Promise((ok) => setTimeout(ok, 2000));
+      }
     }
+    setUnreachable(true);
   }, [connection, id]);
 
   useEffect(() => {
@@ -53,14 +61,16 @@ export function EditionLive({ id }: { id: number }) {
     return () => clearInterval(t);
   }, [load]);
 
+  // The terms are checked once per hash. A file that can't be fetched shows nothing rather than a false mismatch.
+  const termsHash = edition?.termsHash;
   useEffect(() => {
-    if (!edition || !meta) return;
+    if (!termsHash || !meta) return;
     fetch(meta.terms)
-      .then((r) => r.text())
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
       .then(sha256Hex)
-      .then((h) => setTermsOk(h === edition.termsHash))
-      .catch(() => setTermsOk(false));
-  }, [edition, meta]);
+      .then((h) => setTermsOk(h === termsHash))
+      .catch(() => setTermsOk(null));
+  }, [termsHash, meta]);
 
   const art = (
     <div className="ed-art">
@@ -74,7 +84,7 @@ export function EditionLive({ id }: { id: number }) {
       <div className="ed" style={{ "--art-bg": c.backdrop } as React.CSSProperties}>
         {art}
         <div className="ed-info">
-          <p className="muted">{edition === undefined ? "Reading the edition from Solana…" : "This edition isn't on this network yet."}</p>
+          <p className="muted">{edition === null ? "This edition isn't on this network yet." : unreachable ? "Solana didn't answer just now. Reload to try again." : "Reading the edition from Solana…"}</p>
         </div>
       </div>
     );

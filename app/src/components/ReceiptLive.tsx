@@ -34,22 +34,40 @@ function helpOf(r: ReceiptView, e: EditionView) {
 export function ReceiptLive({ address }: { address: string }) {
   const { connection } = useConnection();
   const wallet = useWallet();
-  const [receipt, setReceipt] = useState<ReceiptView | null | undefined>(undefined);
+  const [receipt, setReceipt] = useState<ReceiptView | null>(null);
   const [edition, setEdition] = useState<EditionView | null>(null);
+  const [status, setStatus] = useState<"reading" | "ready" | "missing" | "unreachable">("reading");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
+  // The receipt and its edition arrive together, so the page never shows one without the other. A receipt made
+  // seconds ago can lag on the node that answers, so a miss is asked again before the page says there's none.
+  // A refresh that fails keeps what's already shown.
   const load = useCallback(async () => {
     try {
       new PublicKey(address);
-      const r = await fetchReceipt(connection, address);
-      setReceipt(r);
-      if (r) {
-        const e = await studioProgram(connection).account.edition.fetch(new PublicKey(r.edition));
-        setEdition(await fetchEdition(connection, e.id.toNumber()));
-      }
     } catch {
-      setReceipt(null);
+      setStatus("missing");
+      return;
+    }
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const r = await fetchReceipt(connection, address);
+        if (r) {
+          const e = await studioProgram(connection).account.edition.fetch(new PublicKey(r.edition));
+          const view = await fetchEdition(connection, e.id.toNumber());
+          if (view) {
+            setReceipt(r);
+            setEdition(view);
+            setStatus("ready");
+            return;
+          }
+        }
+        if (attempt === 3) setStatus((s) => (s === "ready" ? s : "missing"));
+      } catch {
+        if (attempt === 3) setStatus((s) => (s === "ready" ? s : "unreachable"));
+      }
+      if (attempt < 3) await new Promise((ok) => setTimeout(ok, 2000));
     }
   }, [connection, address]);
 
@@ -57,8 +75,24 @@ export function ReceiptLive({ address }: { address: string }) {
     load();
   }, [load]);
 
-  if (receipt === undefined) return <p className="loading">Reading the receipt from Solana…</p>;
-  if (receipt === null || !edition) return <p className="loading">No receipt at this address.</p>;
+  if (status === "reading") return <p className="loading">Reading the receipt from Solana…</p>;
+  if (status === "missing") return <p className="loading">No receipt at this address.</p>;
+  if (status === "unreachable" || !receipt || !edition)
+    return (
+      <div className="loading">
+        <p>Solana didn&apos;t answer just now.</p>
+        <button
+          className="btn ghost sm"
+          style={{ marginTop: 16 }}
+          onClick={() => {
+            setStatus("reading");
+            load();
+          }}
+        >
+          Try again
+        </button>
+      </div>
+    );
 
   const meta = editionMeta(edition.id);
   const colour = colourOf(meta?.colour ?? "cherry");

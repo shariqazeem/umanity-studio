@@ -137,11 +137,18 @@ const toReceipt = (address: PublicKey, r: {
   fulfilled: r.fulfilled,
 });
 
+/** One receipt, or null when the address holds no receipt (nothing there, another program's account, or another
+ *  kind of Umanity account). Only a failed read from Solana throws. */
 export async function fetchReceipt(connection: Connection, address: string) {
   const program = studioProgram(connection);
   const pk = new PublicKey(address);
-  const r = await program.account.receipt.fetchNullable(pk);
-  return r ? toReceipt(pk, r) : null;
+  const info = await connection.getAccountInfo(pk);
+  if (!info || !info.owner.equals(program.programId)) return null;
+  try {
+    return toReceipt(pk, program.coder.accounts.decode("receipt", info.data));
+  } catch {
+    return null;
+  }
 }
 
 /** Receipts held by one wallet. The buyer sits after the 8-byte discriminator and the edition key. */
