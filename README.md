@@ -20,7 +20,7 @@ the next 24 hours, in their own bear's colour. Then it's gone.
 was written from 12 December 2026. Umanity's earlier giving app is a separate project, closed on 5 December.
 Nothing from it is used here.
 
-**Live:** _link added at submission_ · **Program:** `E13BjRztWDboayQXThfKkppChiVz22FXue7u613WXYJV` (devnet)
+**Live:** [umanity.studio](https://umanity.studio) · **Program:** `E13BjRztWDboayQXThfKkppChiVz22FXue7u613WXYJV` (devnet)
 
 | Today's card, before collecting | A foil on the shelf |
 | --- | --- |
