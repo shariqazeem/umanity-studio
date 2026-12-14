@@ -9,8 +9,10 @@ import { keyFrom } from "@/lib/server/keys";
 import { serverConnection } from "@/lib/server/rpc";
 
 /**
- * GET /api/scribe[?day=YYYY-MM-DD] writes a finished day on Solana: by default the day that just ended. The cron
- * calls it a few minutes after midnight UTC with `Authorization: Bearer $CRON_SECRET`. It signs with
+ * GET /api/scribe[?day=YYYY-MM-DD] writes a finished day on Solana: by default the day that just ended. Vercel's cron
+ * calls it with `Authorization: Bearer $CRON_SECRET` seven times a day from 00:07 UTC (app/vercel.json; `run` only
+ * tells the entries apart). CoinGecko publishes the day's candle up to about 40 minutes after midnight, and a Hobby
+ * cron fires anywhere in its hour, so one call could come too early; until then this answers 503. It signs with
  * SCRIBE_KEYPAIR, a key the program lets write days and nothing else. The program refuses a day written twice,
  * so calling it again is harmless.
  */

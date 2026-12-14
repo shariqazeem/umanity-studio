@@ -158,7 +158,7 @@ node scripts/studio.cjs make-alt --cluster devnet --keypair <admin keypair> --ed
 node scripts/studio.cjs status --cluster devnet
 ```
 
-Each day is then written by `GET /api/scribe` (a Vercel cron at 00:07 UTC, in `app/vercel.json`). In development,
+Each day is then written by `GET /api/scribe` (Vercel crons from 00:07 UTC, repeated through the day in `app/vercel.json`, because CoinGecko publishes the day's candle up to about 40 minutes after midnight; a day already written is skipped). In development,
 `/api/scribe?day=2026-12-12` writes a given past day.
 
 A local chain works too: `node scripts/studio.cjs setup-local` creates test USDC, the config and a test edition,

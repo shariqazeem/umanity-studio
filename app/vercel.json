@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{ "path": "/api/scribe", "schedule": "7 0 * * *" }]
+  "crons": [
+    { "path": "/api/scribe?run=1", "schedule": "7 0 * * *" },
+    { "path": "/api/scribe?run=2", "schedule": "37 0 * * *" },
+    { "path": "/api/scribe?run=3", "schedule": "7 1 * * *" },
+    { "path": "/api/scribe?run=4", "schedule": "7 2 * * *" },
+    { "path": "/api/scribe?run=5", "schedule": "7 4 * * *" },
+    { "path": "/api/scribe?run=6", "schedule": "7 8 * * *" },
+    { "path": "/api/scribe?run=7", "schedule": "7 16 * * *" }
+  ]
 }
