@@ -16,32 +16,40 @@ import { serverConnection } from "@/lib/server/rpc";
  * SCRIBE_KEYPAIR, a key the program lets write days and nothing else. The program refuses a day written twice,
  * so calling it again is harmless.
  */
+/** Every answer but the refusal of a stranger leaves one line in the deployment's logs, so each night's write, or
+ * why it didn't happen, can be read back afterwards. */
+function answer(body: Record<string, unknown>, status = 200) {
+  const what = body.error ? `${status} ${body.error}` : body.written ? `wrote ${body.day} · ${body.signature}` : `${body.day} already written`;
+  console.log(`scribe · ${what}`);
+  return Response.json(body, { status });
+}
+
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const allowed = secret ? req.headers.get("authorization") === `Bearer ${secret}` : process.env.NODE_ENV === "development";
   if (!allowed) return Response.json({ error: "Not allowed." }, { status: 401 });
   const scribe = keyFrom("SCRIBE_KEYPAIR");
-  if (!scribe) return Response.json({ error: "No scribe key is set." }, { status: 503 });
+  if (!scribe) return answer({ error: "No scribe key is set." }, 503);
 
   const given = new URL(req.url).searchParams.get("day");
   const index = given ? parseDate(given) : latestDay();
-  if (index === null) return Response.json({ error: "day must be YYYY-MM-DD" }, { status: 400 });
-  if (index > latestDay()) return Response.json({ error: `${isoDate(index)} isn't over yet.` }, { status: 400 });
+  if (index === null) return answer({ error: "day must be YYYY-MM-DD" }, 400);
+  if (index > latestDay()) return answer({ error: `${isoDate(index)} isn't over yet.` }, 400);
 
   const connection = serverConnection();
   const daily = await fetchDaily(connection);
-  if (!daily) return Response.json({ error: "The daily isn't open on this chain." }, { status: 503 });
+  if (!daily) return answer({ error: "The daily isn't open on this chain." }, 503);
   if (daily.scribe !== scribe.publicKey.toBase58())
-    return Response.json({ error: "SCRIBE_KEYPAIR isn't the daily's scribe." }, { status: 503 });
+    return answer({ error: "SCRIBE_KEYPAIR isn't the daily's scribe." }, 503);
   const day = dailyPdas.day(index);
   if (await connection.getAccountInfo(day, "confirmed"))
-    return Response.json({ day: isoDate(index), written: false, address: day.toBase58(), note: "Already written." });
+    return answer({ day: isoDate(index), written: false, address: day.toBase58(), note: "Already written." });
 
   let facts;
   try {
     facts = await factsFor(index);
   } catch (e) {
-    return Response.json({ error: (e as Error).message, retry: true }, { status: 503 });
+    return answer({ error: (e as Error).message, retry: true }, 503);
   }
   const n = numbersOf(facts);
   const text = canonicalFacts(index, n);
@@ -61,6 +69,11 @@ export async function GET(req: Request) {
     .accountsPartial({ scribe: scribe.publicKey, daily: dailyPdas.daily(), day })
     .instruction();
   const tx = new Transaction().add(ComputeBudgetProgram.setComputeUnitLimit({ units: 60_000 }), ix);
-  const signature = await sendAndConfirmTransaction(connection, tx, [scribe], { commitment: "confirmed" });
-  return Response.json({ day: isoDate(index), written: true, address: day.toBase58(), signature, facts: JSON.parse(text) });
+  let signature: string;
+  try {
+    signature = await sendAndConfirmTransaction(connection, tx, [scribe], { commitment: "confirmed" });
+  } catch (e) {
+    return answer({ day: isoDate(index), error: (e as Error).message.slice(0, 300), retry: true }, 503);
+  }
+  return answer({ day: isoDate(index), written: true, address: day.toBase58(), signature, facts: JSON.parse(text) });
 }
