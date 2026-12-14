@@ -8,7 +8,7 @@ import { IS_TEST_CHAIN } from "@/lib/env";
 
 const HOW = [
   "Pick a colour and pre-order in your own money. Your number is yours straight away.",
-  "If the run fills by its deadline, the family press prints the cards and ships them.",
+  "If the run fills by its deadline, the cards are printed and shipped.",
   "If it doesn't fill, everyone gets everything back.",
   "A fixed share of every card is locked for help, for one organisation named before pre-orders open, and is paid only on proof.",
 ];
