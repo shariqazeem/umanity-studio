@@ -1,0 +1,2 @@
+# Local settings and keys never leave this machine: Vercel holds the deployed ones.
+.env*
