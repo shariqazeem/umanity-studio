@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
   "crons": [
     { "path": "/api/scribe?run=1", "schedule": "7 0 * * *" },
     { "path": "/api/scribe?run=2", "schedule": "37 0 * * *" },

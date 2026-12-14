@@ -147,7 +147,8 @@ npm run dev
 | `SCRIBE_KEYPAIR` | The key that writes each day. A file path or a JSON secret key. |
 | `SPONSOR_KEYPAIR` | The key that pays for free bears and collecting. Keep its balance small. |
 | `CRON_SECRET` | Sent by the daily cron to `/api/scribe`. |
-| `LOCAL_ADMIN_KEYPAIR` | Development only: the test USDC faucet on devnet. |
+| `LOCAL_ADMIN_KEYPAIR` | Development only: the test USDC faucet on devnet, if `FAUCET_KEYPAIR` isn't set. |
+| `FAUCET_KEYPAIR`, `NEXT_PUBLIC_TEST_FAUCET` | Test chains only: the faucet's key (the test USDC's mint authority), and `1` to open the faucet, and so foils, on a deployed devnet. Never on mainnet. |
 
 Setting up the daily on a chain, once, with the program's admin key:
 

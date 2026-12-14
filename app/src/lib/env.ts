@@ -8,8 +8,10 @@ export const IS_LOCALNET = CLUSTER === "localnet";
 export const IS_DEVNET = CLUSTER === "devnet";
 /** Devnet and the local chain use the studio's own test USDC, which anyone can get from the faucet. */
 export const IS_TEST_CHAIN = CLUSTER !== "mainnet";
-/** The test faucet runs only in development (see /api/faucet), so a deployed test chain has none. */
-export const HAS_FAUCET = IS_TEST_CHAIN && process.env.NODE_ENV === "development";
+/** The test faucet (see /api/faucet) runs in development, and on a deployed test chain only with
+ *  NEXT_PUBLIC_TEST_FAUCET=1, so devnet can be tried end to end the way mainnet works. Never on mainnet. */
+export const HAS_FAUCET =
+  IS_TEST_CHAIN && (process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_TEST_FAUCET === "1");
 /** Foils are sold on mainnet, and on a test chain only where the faucet can hand out test USDC. */
 export const FOILS_OPEN = !IS_TEST_CHAIN || HAS_FAUCET;
 

@@ -7,7 +7,7 @@ import { Keypair } from "@solana/web3.js";
  * A server key from the environment: the secret key as a JSON array (production), or a path to a keypair file
  * (development). Never logged, never sent anywhere.
  */
-export function keyFrom(name: "SCRIBE_KEYPAIR" | "SPONSOR_KEYPAIR"): Keypair | null {
+export function keyFrom(name: "SCRIBE_KEYPAIR" | "SPONSOR_KEYPAIR" | "FAUCET_KEYPAIR" | "LOCAL_ADMIN_KEYPAIR"): Keypair | null {
   const v = process.env[name]?.trim();
   if (!v) return null;
   const raw = v.startsWith("[") ? v : fs.readFileSync(v.replace(/^~/, os.homedir()), "utf8");
