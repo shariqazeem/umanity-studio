@@ -238,7 +238,13 @@ async function makeAlt(c, id) {
   const d = await c.program.account.daily.fetchNullable(daily);
   if (d) addresses.push(daily, spl.getAssociatedTokenAddressSync(cfg.usdcMint, d.treasury));
   else console.log("No daily yet: open it first to add its accounts, or run make-alt again after.");
-  const slot = await c.connection.getSlot("finalized");
+  // The table's address comes from a recent slot, which must be in the SlotHashes sysvar when the transaction runs.
+  // On a real cluster the finalized slot trails the tip, so it always is. A one-node local chain finalizes its tip
+  // at once, so there the newest slot the sysvar already holds stands in.
+  let slot = await c.connection.getSlot("finalized");
+  const hashes = await c.connection.getAccountInfo(new PublicKey("SysvarS1otHashes111111111111111111111111111"), "confirmed");
+  const recent = Array.from({ length: Number(hashes.data.readBigUInt64LE(0)) }, (_, i) => Number(hashes.data.readBigUInt64LE(8 + i * 40)));
+  if (!recent.includes(slot)) slot = recent[0];
   const [create, table] = AddressLookupTableProgram.createLookupTable({ authority: c.admin.publicKey, payer: c.admin.publicKey, recentSlot: slot });
   const extend = AddressLookupTableProgram.extendLookupTable({ lookupTable: table, authority: c.admin.publicKey, payer: c.admin.publicKey, addresses });
   const { blockhash } = await c.connection.getLatestBlockhash("confirmed");
