@@ -1,13 +1,28 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { DayTile } from "@/components/DayTile";
 import { TodayLive } from "@/components/TodayLive";
-import { REACTIONS, cardDayOf, latestDay, longDate, moveLine, weekdayOf } from "@/lib/day";
+import { REACTIONS, cardDayOf, isoDate, latestDay, longDate, moveLine, weekdayOf } from "@/lib/day";
 import { BEAR, bearArt, colourOf } from "@/lib/editions";
 import { usdRatesAt } from "@/lib/server/days";
 import { dailyState, dayView, yearView } from "@/lib/server/today";
 import { IS_TEST_CHAIN } from "@/lib/env";
+
+// A link to the home page shows today's card, the same picture a day's own page shares.
+export async function generateMetadata(): Promise<Metadata> {
+  await connection();
+  const og = `/api/og/day?d=${isoDate(latestDay())}`;
+  const title = "Umanity";
+  const description = "Every day the market tries to impress the bear. It never does. One card a day, drawn from the day's real market.";
+  return {
+    title,
+    description,
+    openGraph: { title, description, url: "/", siteName: "Umanity", images: [{ url: og, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [og] },
+  };
+}
 
 const DAILY_RULES = [
   {
