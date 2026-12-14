@@ -1,8 +1,8 @@
-# Umanity Studio
+# Umanity
 
 **Every day the market tries to impress the bear. It never does.**
 
-Umanity Studio is a collectibles studio on Solana. Its first character is the unimpressed bear. Each day just
+Umanity is a collectibles studio on Solana. Its first character is the unimpressed bear. Each day just
 after midnight UTC, the bear looks back at the day that ended. CoinGecko's numbers set its mood: asleep,
 doesn't look up, side-eye, or turns away. The day is written on Solana as a card anyone can collect, free, for
 the next 24 hours, in their own bear's colour. Then it's gone.
