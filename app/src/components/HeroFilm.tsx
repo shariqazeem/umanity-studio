@@ -4,42 +4,103 @@ import { useEffect, useRef, useState } from "react";
 
 export type Mood = "asleep" | "stare" | "sideeye" | "away";
 
+/** The moods whose entrance is filmed (`/films/bear-<mood>-in-*.mp4`). The others open on their loop. */
+const ENTRANCE: ReadonlySet<Mood> = new Set<Mood>(["stare"]);
+const SIZES = "(min-width: 980px) 640px, 100vw";
+
+/** Set once an entrance has played on this page load: coming back to the home page opens on the loop. A reload plays it again. */
+let landed = false;
+
 /**
- * Today's bear, filmed: a six-second loop of the reaction the day drew, behind the home page's first screen.
- * Its first frame paints at once; the film fades in once it plays, and pauses while it's off screen. With reduced
- * motion or data saver on, the film is never fetched and the still stays.
+ * Today's bear, filmed, behind the home page's first screen. It lands on the empty set, walks to its mark, reads
+ * the words beside it and answers with the day's reaction; that film ends on the first frame of the reaction's
+ * six-second loop, which takes over unseen. It plays once per page load. Films pause while they're off screen. With
+ * reduced motion or data saver on, or if a film can't play, the bear stands in place as a still.
  */
 export function HeroFilm({ mood }: { mood: Mood | null }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
+  if (!mood) return <div className="hero-film" aria-hidden />;
+  return <Film key={mood} mood={mood} />;
+}
+
+function Film({ mood }: { mood: Mood }) {
+  const entrance = useRef<HTMLVideoElement>(null);
+  const loop = useRef<HTMLVideoElement>(null);
+  const seen = useRef(false);
+  const [arrived, setArrived] = useState(false); // the entrance is on screen
+  const [looping, setLooping] = useState(false); // the loop is on screen
+  const [intro] = useState(() => ENTRANCE.has(mood) && !landed); // this load's first look at the home page
+  const [still, setStill] = useState(!intro); // the picture underneath has the bear in place
+
+  /** The film whose turn it is: the entrance until it has played through, then the loop. */
+  const current = () => (entrance.current && !entrance.current.ended ? entrance.current : loop.current);
+  const play = () => {
+    const v = current();
+    // if a film won't play (autoplay off, low power, a failed download), the bear still has to be there;
+    // a pause before playback starts is the only rejection that isn't a failure
+    v?.play().catch((e: unknown) => (e as Error)?.name !== "AbortError" && setStill(true));
+  };
 
   useEffect(() => {
-    const v = video.current;
-    if (!v || typeof IntersectionObserver === "undefined") return;
+    const box = loop.current?.parentElement;
+    if (!box || typeof IntersectionObserver === "undefined") return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const save = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (calm || save) return;
-    v.muted = true; // set as a property too: some browsers only allow muted autoplay when it is
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) v.play().catch(() => {});
-      else v.pause();
+      if (calm || save) return setStill(true);
+      seen.current = e.isIntersecting;
+      for (const v of [entrance.current, loop.current]) if (v) v.muted = true; // as a property too: some browsers need it for autoplay
+      if (seen.current) play();
+      else current()?.pause();
     });
-    io.observe(v);
+    io.observe(box);
     return () => io.disconnect();
-  }, [mood]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  if (!mood) return <div className="hero-film" aria-hidden />;
   const src = `/films/bear-${mood}`;
   return (
-    <div className={playing ? "hero-film playing" : "hero-film"} aria-hidden>
-      <img
-        src={`${src}-1080.webp`}
-        srcSet={`${src}-720.webp 720w, ${src}-1080.webp 1080w`}
-        sizes="(min-width: 980px) 640px, 100vw"
-        alt=""
-        fetchPriority="high"
-      />
-      <video ref={video} muted loop playsInline preload="none" onPlaying={() => setPlaying(true)}>
+    <div className="hero-film" aria-hidden>
+      <picture>
+        {!still && (
+          <source
+            media="(prefers-reduced-motion: no-preference)"
+            srcSet="/films/bear-in-720.webp 720w, /films/bear-in-1080.webp 1080w"
+            sizes={SIZES}
+          />
+        )}
+        <img src={`${src}-1080.webp`} srcSet={`${src}-720.webp 720w, ${src}-1080.webp 1080w`} sizes={SIZES} alt="" fetchPriority="high" />
+      </picture>
+      {/* the entrance stays after it ends, holding its last frame (the loop's first) under the loop, so there's
+          never a frame between the two films without the bear */}
+      {intro && (
+        <video
+          ref={entrance}
+          className={arrived ? "on" : undefined}
+          muted
+          playsInline
+          preload="none"
+          onPlaying={() => {
+            setArrived(true);
+            if (loop.current) loop.current.preload = "auto"; // have the loop ready for the hand-over
+          }}
+          onEnded={() => {
+            landed = true;
+            if (seen.current) play();
+          }}
+        >
+          <source src={`${src}-in-1080.mp4`} type="video/mp4" />
+        </video>
+      )}
+      {/* after an entrance the loop appears at once, on the frame the entrance ended on; alone, it fades in */}
+      <video
+        ref={loop}
+        className={(intro ? "" : "fade") + (looping ? " on" : "")}
+        muted
+        loop
+        playsInline
+        preload="none"
+        onPlaying={() => setLooping(true)}
+      >
         <source src={`${src}-1080.mp4`} type="video/mp4" />
       </video>
     </div>
