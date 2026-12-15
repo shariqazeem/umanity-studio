@@ -1,6 +1,6 @@
 # Umanity
 
-**Every day the market tries to impress the bear. It never does.**
+**A new bear every day. SOL's move sets its mood.**
 
 Umanity is a collectibles studio on Solana. Its first character is the unimpressed bear. Each day just
 after midnight UTC, the bear looks back at the day that ended. CoinGecko's numbers set its mood: asleep,
@@ -39,7 +39,7 @@ program on Solana computes the reaction itself from the posted prices, so nobody
 | 5% to under 10% | Side-eye |
 | 10% or more | Turns away |
 
-It is never impressed. From 1 January to 12 December 2026: 194 days asleep, 110 not looking up, 34 side-eye,
+From 1 January to 12 December 2026: 194 days asleep, 110 not looking up, 34 side-eye,
 8 turned away.
 
 ## How CoinGecko's API is used
