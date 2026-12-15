@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 export type Mood = "asleep" | "stare" | "sideeye" | "away";
 
 /** The moods whose entrance is filmed (`/films/bear-<mood>-in-*.mp4`). The others open on their loop. */
-const ENTRANCE: ReadonlySet<Mood> = new Set<Mood>(["stare"]);
+const ENTRANCE: ReadonlySet<Mood> = new Set<Mood>(["stare", "asleep"]);
 const SIZES = "(min-width: 980px) 640px, 100vw";
 
 /** Set once an entrance has played on this page load: coming back to the home page opens on the loop. A reload plays it again. */
