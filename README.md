@@ -10,8 +10,9 @@ the next 24 hours, in their own bear's colour. Then it's gone.
 - **The daily card.** One per day, the same for everyone, drawn by one public rule from the real market.
   CoinGecko supplies the facts, Solana keeps the record, and the card says "Data: CoinGecko".
 - **Your bear.** A numbered bear in one of five colours, free. The studio pays its rent and every fee.
-- **Foils.** 2 USDC for a numbered foil of the day, sold only that day. Pay in USDC, or in any token you hold
-  that CoinGecko can price, swapped into exactly 2 USDC in the same transaction.
+- **Foils.** 2 USDC for a numbered foil of the day, sold only that day. Pay in USDC, or in any well-traded token
+  you hold: CoinGecko prices it and checks its liquidity, and Jupiter swaps it into exactly 2 USDC in the same
+  transaction.
 - **Editions.** Limited physical cards, and later toys, pre-ordered in escrow with automatic refunds. Nothing is
   made until it sells.
 
@@ -27,6 +28,43 @@ Nothing from it is used here.
 | **A day's record: CoinGecko's facts, the Solana account, and the hash checked in the browser** | **The year in bears: every day of 2026 from CoinGecko's history** |
 | ![The page for 14 December 2026 on mainnet: CoinGecko's facts, the Solana account, and the hash matching in the browser](docs/day.jpg) | ![348 days, mostly asleep: every day of 2026 as a square, darker the further SOL moved, beside the bear and its counts, 195 asleep, 111 doesn't look up, 34 side-eye, 8 turns away](docs/year.jpg) |
 
+## The business, and where it's going
+
+Umanity is a collectibles studio. It designs characters and sells them as numbered objects: foil-stamped
+cards first, then prints and toys. The daily bear is how people meet the character and why they come back. It
+isn't the whole business.
+
+**Where it came from.** Umanity began as a giving app on Solana: give, and see exactly where it goes. A
+program held each gift until its delivery was proven, or refunded it. Its last version launched on Solana
+mainnet on 9 November 2026, was one of 8 finalists of the Encode × Solana Hackathon, and won a place in the
+Encode × Solana Accelerator. But it depended on giving, and Umanity won't earn from giving, so there was no
+business under it. It was closed on 5 December.
+
+**What it is now.** On 11 December we kept the rule (money held by code, returned if the promise fails) and
+put it under things people want to own. The first commit in this repository, on 12 December, was the pre-order
+escrow. The bear was designed the same day. The daily card came on 13 December, a reason to come every day
+before any edition opens. The program went to mainnet on 15 December.
+
+**How it earns.**
+
+| | Price | What it is for |
+| --- | --- | --- |
+| The daily card | Free | The way in. A new collector costs the studio about 0.0008 SOL of rent, then a network fee a day. |
+| Foils | 2 USDC | The first revenue. Numbered, sold only on their day. |
+| Editions | Set per edition | The main business. Pre-ordered in escrow, made only if the run fills. |
+
+**Where it's going.** Edition 001 is the bear as a numbered, foil-stamped 63 × 88 mm card in six colours,
+each with its twin on Solana. Pre-orders open soon; there is nothing to pay yet, and no edition is open on
+mainnet. If the run fills by its deadline, the cards are printed and shipped. If it doesn't, everyone gets
+everything back. The escrow, refund and receipt instructions are already in the mainnet program. Prints and
+toys follow, sold the same way. No token is planned until the business is profitable.
+
+**Where giving lives.** Only in the physical editions. A fixed share of every card, disclosed before
+pre-orders open, is held by the program for one named organisation and paid only on proof. Otherwise it goes
+back to the buyers. Daily cards and foils carry none. Umanity earns from what it makes, never from giving.
+
+**Day one.** There are no collectors or sales to report yet.
+
 ## The rule
 
 The bear reacts to how far SOL moved from the day's open to its close, in basis points, rounded down. The
@@ -39,7 +77,7 @@ program on Solana computes the reaction itself from the posted prices, so nobody
 | 5% to under 10% | Side-eye |
 | 10% or more | Turns away |
 
-From 1 January to 12 December 2026: 194 days asleep, 110 not looking up, 34 side-eye,
+From 1 January to 14 December 2026: 195 days asleep, 111 not looking up, 34 side-eye,
 8 turned away.
 
 ## How CoinGecko's API is used
