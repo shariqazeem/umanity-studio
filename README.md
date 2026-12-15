@@ -25,7 +25,7 @@ Nothing from it is used here.
 | --- | --- |
 | ![The home page: 14 December's card in cherry, SOL down 2.8%, doesn't look up, with the countdown and the colour picker](docs/today.jpg) | ![A day collected in foil, numbered Foil 06](docs/foil.jpg) |
 | **A day's record: CoinGecko's facts, the Solana account, and the hash checked in the browser** | **The year in bears: every day of 2026 from CoinGecko's history** |
-| ![The page for 14 December 2026 on mainnet: CoinGecko's facts, the Solana account, and the hash matching in the browser](docs/day.jpg) | ![348 days, not impressed once: 195 asleep, 111 doesn't look up, 34 side-eye, 8 turns away](docs/year.jpg) |
+| ![The page for 14 December 2026 on mainnet: CoinGecko's facts, the Solana account, and the hash matching in the browser](docs/day.jpg) | ![348 days, not impressed once: every day of 2026 as a square, darker the further SOL moved, beside the bear and its counts, 195 asleep, 111 doesn't look up, 34 side-eye, 8 turns away](docs/year.jpg) |
 
 ## The rule
 
@@ -57,8 +57,9 @@ CoinGecko is where every card comes from. All calls run on the server (`app/src/
 | `/coins/usd-coin/history?date=…` | That day's exchange rates, so a reader in London sees the day in pounds at the day's own rate, not today's. |
 
 **The year in bears** (`yearOfDays`): `/coins/solana/ohlc/range` in 179-day windows, plus
-`/global/market_cap_chart?days=365`, draw every day of 2026 by the same rule. Days from 1 December onward are
-also written on Solana, marked with a dot.
+`/global/market_cap_chart?days=365`, draw every day of 2026 by the same rule. Days written on Solana are underlined: from 14 December on
+mainnet, from 1 December on devnet. Running across the year turns the bear to each day's mood, and "today so far"
+reads SOL's price now from `/simple/price`, cached on the server for a minute.
 
 **Paying with any token**, for foils and editions:
 
