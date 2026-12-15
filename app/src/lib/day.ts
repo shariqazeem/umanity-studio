@@ -30,6 +30,12 @@ export const weekdayOf = (index: number) => weekday.format(dayStart(index));
 
 export type ReactionKey = "asleep" | "stare" | "sideeye" | "away";
 
+/** The year's second line: the reaction the bear gave most, from each reaction's count. */
+export function mostlyOf(counts: number[]): string {
+  const top = counts.reduce((best, n, i) => (n > counts[best] ? i : best), 0);
+  return ["Mostly asleep.", "Mostly not looking up.", "Mostly side-eye.", "Mostly turned away."][top];
+}
+
 /** The four reactions, in order. The bear is never impressed by the market. */
 export const REACTIONS: { key: ReactionKey; name: string; rule: string; why: string }[] = [
   { key: "asleep", name: "Asleep", rule: "SOL moved less than 2%", why: "Under 2%, the bear stays asleep." },

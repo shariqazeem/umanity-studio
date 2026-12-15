@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { YearGrid } from "@/components/YearGrid";
-import { latestDay, longDate } from "@/lib/day";
+import { REACTIONS, latestDay, longDate, mostlyOf } from "@/lib/day";
 import { solNow } from "@/lib/server/now";
 import { dailyState, yearView } from "@/lib/server/today";
 import "./year.css";
 
 const title = "The year in bears · Umanity";
-const description = "Every day of the year, drawn by one rule from CoinGecko's history. The bear wasn't impressed once.";
+const description = "Every day of the year as a bear, its mood set by how far SOL moved that day, from CoinGecko's history.";
 const og = { url: "/api/og/year", width: 1200, height: 630 };
 export const metadata: Metadata = {
   title,
@@ -45,7 +45,7 @@ async function Year() {
           <h1 className="title">
             {days.length ? `${days.length} days.` : `${year}.`}
             <br />
-            Not impressed once.
+            {mostlyOf(REACTIONS.map((_, i) => days.filter((d) => d.reaction === i).length))}
           </h1>
         </header>
       </YearGrid>

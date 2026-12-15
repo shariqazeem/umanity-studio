@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { REACTIONS } from "@/lib/day";
+import { REACTIONS, mostlyOf } from "@/lib/day";
 import { dailyState, yearView } from "@/lib/server/today";
 
 /** Jost and DM Mono from Google Fonts, cut to the characters used; the renderer's own font if that fails. */
@@ -30,7 +30,8 @@ export async function GET() {
   const byIndex = new Map(days.map((d) => [d.index, d.reaction]));
   const counts = REACTIONS.map((_, i) => days.filter((d) => d.reaction === i).length);
   const line = REACTIONS.map((r, i) => `${counts[i]} ${r.name.toLowerCase()}`).join("  ·  ");
-  const text = `Umanity${year}${days.length} days.Not impressed once.${line}${MONTHS.join("")}Data: CoinGecko0123456789`;
+  const mostly = mostlyOf(counts);
+  const text = `Umanity${year}${days.length} days.${mostly}${line}${MONTHS.join("")}Data: CoinGecko0123456789`;
   const [jost, mono] = await Promise.all([font("Jost", 600, text), font("DM+Mono", 400, text)]);
   const fonts = [
     ...(jost ? [{ name: "Jost", data: jost, weight: 600 as const }] : []),
@@ -44,7 +45,7 @@ export async function GET() {
           <div style={{ display: "flex", flexDirection: "column" }}>
             <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: -0.8, color: "#0e0e0f" }}>Umanity</span>
             <span style={{ marginTop: 18, fontSize: 66, fontWeight: 600, letterSpacing: -2.4, lineHeight: 1, color: "#0e0e0f" }}>{days.length} days.</span>
-            <span style={{ fontSize: 66, fontWeight: 600, letterSpacing: -2.4, lineHeight: 1, color: "#0e0e0f" }}>Not impressed once.</span>
+            <span style={{ fontSize: 66, fontWeight: 600, letterSpacing: -2.4, lineHeight: 1, color: "#0e0e0f" }}>{mostly}</span>
           </div>
           <span style={{ fontSize: 20, fontFamily: "Mono", color: "#8a8a90", paddingBottom: 8 }}>{year}</span>
         </div>

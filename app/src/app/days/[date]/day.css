@@ -16,3 +16,6 @@
 @media (min-width: 980px) { .day-month .yr-c { aspect-ratio: 1 / 1.3; } .day-month .yr-c::before { inset: 2px 1.5px 6px; border-radius: 2px; } .day-month .yr-c.chain::after { bottom: 1px; } }
 .day-month a.yr-c:hover::before { box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 2.5px var(--muted); }
 .day-month a.yr-c.sel:hover::before { box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 3px var(--ink); }
+
+/* The record's columns may shrink: the facts' JSON scrolls inside its box instead of widening the page. */
+.day-rc .rc-info, .day-rc .block { grid-template-columns: minmax(0, 1fr); }
