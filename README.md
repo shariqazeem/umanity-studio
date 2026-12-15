@@ -22,6 +22,8 @@ Nothing from it is used here.
 
 **Live:** [umanity.studio](https://umanity.studio) · **Program:** `E13BjRztWDboayQXThfKkppChiVz22FXue7u613WXYJV` on Solana mainnet since 15 December 2026 (the same address on devnet)
 
+**Demo video (1:27):** [youtu.be/0x00OIT3MQM](https://youtu.be/0x00OIT3MQM) · **Launch post:** [@umanity_xyz on X](https://x.com/umanity_xyz/status/2132873055332643220)
+
 | Today's card, before collecting | A foil on the shelf |
 | --- | --- |
 | ![The home page's first screen: today's bear, filmed, beside "A new bear every day. SOL's move sets its mood." and the button to collect today's card](docs/today.jpg) | ![A day collected in foil, numbered Foil 06](docs/foil.jpg) |
