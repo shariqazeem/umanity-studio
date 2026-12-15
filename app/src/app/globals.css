@@ -113,15 +113,6 @@ a:hover > .arrow, button:hover > .arrow { transform: translateX(3px); }
 .chip .dot.live { background: #1f9d55; box-shadow: 0 0 0 3px rgb(31 157 85 / 0.18); }
 
 /* ---------- home ---------- */
-.hero { padding: clamp(40px, 7vw, 104px) var(--gutter) clamp(40px, 5vw, 72px); display: grid; gap: 48px; align-items: end; }
-.hero-text { display: grid; gap: 28px; align-content: end; }
-.hero-text .lede { margin-top: 4px; }
-.hero-card { display: none; }
-@media (min-width: 1100px) {
-  .hero { grid-template-columns: minmax(0, 1fr) clamp(260px, 22vw, 320px); gap: clamp(40px, 6vw, 96px); }
-  .hero-card { display: grid; gap: 14px; justify-items: center; text-align: center; }
-  .hero-card .card-wrap { width: 100%; }
-}
 .family { position: relative; background: #d9d4cf; }
 .family-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--paper); }
 .family-grid li { position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
@@ -609,3 +600,51 @@ details[open] > summary::before { content: "– "; }
   .today.home .today-grid { grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: clamp(24px, 5vw, 48px); align-items: start; }
   .today.home .today-card .card-wrap { width: 100%; }
 }
+
+/* ---------- home, the first screen: today's bear, filmed ----------
+   The film is 4:5 and sits flush right; its left edge fades into a backdrop sampled from the film's own left
+   edge, top to bottom, so the set reads as one wide room. On narrow screens the film stacks above the words. */
+:root { --hero-h: clamp(540px, calc(100svh - var(--head)), 860px); }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; min-height: var(--hero-h);
+  background: linear-gradient(180deg, rgb(203 175 172) 0%, rgb(206 178 175) 10%, rgb(205 180 176) 20%, rgb(207 182 178) 30%,
+    rgb(209 184 180) 40%, rgb(210 186 182) 50%, rgb(212 188 186) 60%, rgb(213 190 188) 72%, rgb(214 193 190) 88%, rgb(214 193 190) 100%);
+}
+.hero-film {
+  position: absolute; z-index: -1; top: 0; right: 0; height: 100%; aspect-ratio: 4 / 5;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%); mask-image: linear-gradient(90deg, transparent 0, #000 24%);
+}
+.hero-film img, .hero-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-film video { opacity: 0; transition: opacity 0.7s var(--ease); }
+.hero-film.playing video { opacity: 1; }
+.hero-text {
+  display: grid; gap: 22px; justify-items: start; align-content: center;
+  padding: clamp(40px, 5vw, 80px) var(--gutter); width: min(860px, calc(100vw - var(--hero-h) * 0.8 + 24px));
+}
+.hero .label { color: var(--ink-2); }
+.hero-title { font-size: clamp(36px, 4.1vw, 64px); line-height: 1; letter-spacing: -0.038em; font-weight: 600; text-wrap: balance; }
+.hero-title span { display: block; }
+.hero .lede { color: var(--ink-2); font-size: clamp(17px, 1.35vw, 20px); max-width: 40ch; text-wrap: pretty; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero .btn.ghost { box-shadow: inset 0 0 0 1px rgb(14 14 15 / 0.28); }
+.hero .btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); background: rgb(255 255 255 / 0.18); }
+.hero-now { font-size: 15px; line-height: 1.45; color: var(--ink-2); min-height: 1.45em; }
+.hero-now b { font-weight: 600; color: var(--ink); }
+#today, #how { scroll-margin-top: var(--head); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+@media (max-width: 979px) {
+  .hero { display: block; min-height: 0; background: rgb(213 193 189); }
+  .hero-film {
+    position: relative; z-index: 0; width: 100%; height: min(100vw, 58svh); aspect-ratio: auto;
+    -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%); mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
+  }
+  .hero-film img, .hero-film video { object-position: 50% 44%; }
+  .hero-text { width: auto; position: relative; margin-top: -28px; padding: 0 var(--gutter) 36px; gap: 18px; }
+  .hero-title span { display: inline; }
+  .hero-actions { width: 100%; }
+  .hero-actions .btn { flex: 1 1 auto; }
+}
+
+/* today's card follows the film: a quiet heading for the day it comes from */
+.today.home .today-head .h2 { font-size: clamp(24px, 2.4vw, 34px); letter-spacing: -0.02em; }

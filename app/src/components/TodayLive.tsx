@@ -161,7 +161,8 @@ export function TodayLive({
   useEffect(() => {
     const el = panel.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting), { rootMargin: "-64px 0px -40px 0px" });
+    // Only once you've scrolled past it: above it, the first screen's own button already leads here.
+    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "-64px 0px -40px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);

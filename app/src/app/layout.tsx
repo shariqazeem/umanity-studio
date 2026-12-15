@@ -12,7 +12,7 @@ const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--
 
 export const metadata: Metadata = {
   title: "Umanity",
-  description: "Every day the market tries to impress the bear. It never does. One card a day from the real market, collected on Solana, and limited editions made real.",
+  description: "A new bear every day, its mood set by SOL's move. Collect it free on Solana for 24 hours, make the big days foil, and pre-order the bear as a printed card.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
 };
 

@@ -38,7 +38,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (index === null) return { title: "Umanity" };
   const og = `/api/og/day?d=${date}${b ? `&b=${encodeURIComponent(b)}` : ""}`;
   const title = `${longDate(index)} · Umanity`;
-  const description = "Every day the market tries to impress the bear. It never does. One card a day, drawn from the day's real market.";
+  const description = "A new bear every day, its mood set by SOL's move from CoinGecko's numbers, and written on Solana.";
   return {
     title,
     description,

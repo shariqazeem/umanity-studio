@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { DayTile } from "@/components/DayTile";
+import { HeroFilm, type Mood } from "@/components/HeroFilm";
 import { TodayLive } from "@/components/TodayLive";
 import { REACTIONS, cardDayOf, dayArt, isoDate, latestDay, longDate, micro, moveLine, reactionFor, signedPct, weekdayOf } from "@/lib/day";
 import { BEAR, bearArt, colourOf } from "@/lib/editions";
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   await connection();
   const og = `/api/og/day?d=${isoDate(latestDay())}`;
   const title = "Umanity";
-  const description = "Every day the market tries to impress the bear. It never does. One card a day, drawn from the day's real market.";
+  const description = "A new bear every day, its mood set by SOL's move. Collect it free on Solana for 24 hours, and make the big days foil.";
   return {
     title,
     description,
@@ -89,26 +90,69 @@ async function SoFar({ lastClose }: { lastClose: number }) {
   );
 }
 
-/** The line the whole studio stands on, and one sentence of what to do about it. */
-function Headline() {
+const FILMS: Mood[] = ["asleep", "stare", "sideeye", "away"];
+const HERO_NOW = ["Not enough to wake the bear.", "The bear didn't look up.", "The bear gave it side-eye.", "The bear turned away."];
+
+/**
+ * The first screen: today's bear, filmed, and what Umanity is in plain words. Without a day yet (while it's read),
+ * the same words stand on the empty set, so nothing moves when the bear arrives.
+ */
+function Hero({ reaction, change }: { reaction?: number; change?: number }) {
+  const day = reaction !== undefined && change !== undefined;
   return (
-    <>
-      <h1 className="display">
-        Every day the market tries to impress the bear. <span className="quiet">It never does.</span>
-      </h1>
-      <p className="lede">One card a day, drawn by one rule from the day&apos;s real market and written on Solana.</p>
-    </>
+    <section className="hero">
+      <HeroFilm mood={day ? FILMS[reaction] : null} />
+      <div className="hero-text">
+        <p className="label">{IS_TEST_CHAIN ? "Edition 001 · On a Solana test chain" : "Edition 001 · Live on Solana"}</p>
+        <h1 className="hero-title">
+          <span>A new bear every day.</span> <span>SOL&apos;s move sets its mood.</span>
+        </h1>
+        <p className="lede">
+          Today&apos;s card is free to collect for 24 hours, and you don&apos;t need any SOL: we pay the fee. Keep the days you were there, and
+          make the big ones foil.
+        </p>
+        <div className="hero-actions">
+          <a className="btn" href="#today">
+            Collect today&apos;s card <span className="arrow">↓</span>
+          </a>
+          <a className="btn ghost" href="#how">
+            How it works
+          </a>
+        </div>
+        <p className="hero-now" aria-live="polite">
+          {day ? (
+            <>
+              <b>
+                Yesterday SOL {change < 0 ? "fell" : "rose"} {Math.abs(change).toFixed(Math.abs(change) < 1 ? 2 : 1)}%.
+              </b>{" "}
+              {HERO_NOW[reaction]}
+            </>
+          ) : (
+            <>&nbsp;</>
+          )}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** Today's card heading: the day it comes from. */
+function TodayHead({ index }: { index?: number }) {
+  return (
+    <div className="today-head">
+      <p className="label">Today&apos;s card</p>
+      <h2 className="h2">{index === undefined ? <span className="skel" style={{ display: "inline-block", width: "9em" }}>&nbsp;</span> : `${weekdayOf(index)}, ${longDate(index)}`}</h2>
+    </div>
   );
 }
 
 /** The hero's shape while the day is read, so nothing jumps when it arrives. */
 function TodayLoading() {
   return (
-    <section className="today home" aria-busy="true">
-      <div className="today-head">
-        <p className="label skel" style={{ width: "17em" }}>&nbsp;</p>
-        <Headline />
-      </div>
+    <>
+    <Hero />
+    <section className="today home" id="today" aria-busy="true">
+      <TodayHead />
       <div className="today-grid">
         <div className="today-card">
           <div className="card-wrap">
@@ -121,6 +165,7 @@ function TodayLoading() {
         </div>
       </div>
     </section>
+    </>
   );
 }
 
@@ -141,13 +186,9 @@ async function Today() {
   const cherry = colourOf("cherry");
   return (
     <>
-      <section className="today home">
-        <div className="today-head">
-          <p className="label">
-            {weekdayOf(index)} · {longDate(index)}
-          </p>
-          <Headline />
-        </div>
+      <Hero reaction={view.reaction} change={view.solChange} />
+      <section className="today home" id="today">
+        <TodayHead index={index} />
         <TodayLive
           day={cardDayOf(view)}
           rates={rates}
@@ -181,11 +222,14 @@ async function Today() {
           </ul>
         </section>
       )}
-      <section className="section">
+      <section className="section" id="how">
         <div className="section-head">
-          <p className="label">The rule</p>
-          <h2 className="h2">One rule draws every card.</h2>
-          <p className="ink2">How far SOL moved from the day&apos;s open to its close picks the bear&apos;s reaction. Nobody chooses it by hand.</p>
+          <p className="label">How it works</p>
+          <h2 className="h2">Every midnight UTC, the bear reacts to SOL&apos;s day.</h2>
+          <p className="ink2">
+            We take SOL&apos;s move from the day&apos;s open to its close, from CoinGecko. The bigger the move, the harder the bear ignores it.
+            Then the day is written on Solana, so nobody can change it, us included.
+          </p>
         </div>
         <ol className="reacts">
           {REACTIONS.map((x, i) => {
@@ -206,6 +250,19 @@ async function Today() {
               </li>
             );
           })}
+        </ol>
+        <ol className="rules">
+          {DAILY_RULES.map((x, i) => (
+            <li key={x.title}>
+              <details className="rule fold">
+                <summary>
+                  <span className="rule-no">0{i + 1}</span>
+                  <h3 className="rule-title">{x.title}</h3>
+                </summary>
+                <p className="ink2">{x.body}</p>
+              </details>
+            </li>
+          ))}
         </ol>
       </section>
     </>
@@ -246,11 +303,11 @@ export default function Home() {
 
       <section className="section">
         <div className="section-head">
-          <p className="label">Make it real · Editions</p>
-          <h2 className="title">Nothing gets made until it sells.</h2>
+          <p className="label">Editions · Printed cards</p>
+          <h2 className="title">The bear, printed and numbered.</h2>
           <p className="lede">
-            Limited-edition collectibles you pre-order in your own money. If an edition doesn&apos;t fill, everyone gets everything back. A fixed
-            share of every piece is locked for help, paid out only on proof.
+            Edition 001 is a foil-stamped card of the bear in six colours, numbered one by one. Pre-order with USDC or any token you hold.
+            Nothing is printed until the edition fills, and if it doesn&apos;t, everyone is refunded.
           </p>
         </div>
         <div className="catalogue">
@@ -295,28 +352,8 @@ export default function Home() {
 
       <section className="section">
         <div className="section-head">
-          <p className="label">The day</p>
-          <h2 className="h2">Written once. Collected for a day.</h2>
-        </div>
-        <ol className="rules">
-          {DAILY_RULES.map((r, i) => (
-            <li key={r.title}>
-              <details className="rule fold">
-                <summary>
-                  <span className="rule-no">0{i + 1}</span>
-                  <h3 className="rule-title">{r.title}</h3>
-                </summary>
-                <p className="ink2">{r.body}</p>
-              </details>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="section">
-        <div className="section-head">
-          <p className="label">The editions</p>
-          <h2 className="h2">Written into a Solana program. Nobody can change them, including us.</h2>
+          <p className="label">Edition rules</p>
+          <h2 className="h2">Written into a Solana program. Nobody can change them, us included.</h2>
         </div>
         <ol className="rules">
           {RULES.map((r, i) => (
@@ -343,11 +380,16 @@ export default function Home() {
           />
         </div>
         <div className="believe-text">
-          <p className="label">The character</p>
-          <h2 className="title">It doesn&apos;t believe it until it sees it.</h2>
+          <p className="label">The studio</p>
+          <h2 className="title">Umanity makes collectibles on Solana.</h2>
           <p className="lede">
-            Neither does the money. The bear is the studio&apos;s first character: round, unimpressed, never smiling. The help share in every
-            edition is just as hard to impress.
+            The unimpressed bear is our first character: round, glossy, and unmoved by every pump and dump. We&apos;re a small studio building
+            in the open, and we&apos;ll keep trying things on-chain that haven&apos;t been done before.
+          </p>
+          <p>
+            <a className="btn ghost" href="https://x.com/umanity_xyz" target="_blank" rel="noreferrer">
+              Follow @umanity_xyz on X <span className="arrow">→</span>
+            </a>
           </p>
         </div>
       </section>
