@@ -176,7 +176,9 @@ export function TodayLive({
                 ? "The day is being written on Solana. It's there a few minutes after midnight UTC."
                 : left === "closed"
                   ? "This day's 24 hours are over."
-                  : `Free, on Solana, for ${left || "the rest of today"} more. Then it's gone.`}
+                  : left
+                    ? `Free, on Solana, for ${left} more. Then it's gone.`
+                    : "Free, on Solana, until midnight UTC. Then it's gone."}
           </p>
         </div>
 
