@@ -84,7 +84,18 @@ export function EditionLive({ id }: { id: number }) {
       <div className="ed" style={{ "--art-bg": c.backdrop } as React.CSSProperties}>
         {art}
         <div className="ed-info">
-          <p className="muted">{edition === null ? "This edition isn't on this network yet." : unreachable ? "Solana didn't answer just now. Reload to try again." : "Reading the edition from Solana…"}</p>
+          <header className="ed-head">
+            <p className="label">{meta?.kind === "test" ? "T1 · on a test chain" : "Edition"}</p>
+            <h1 className="title">{meta?.title ?? `Edition ${id}`}</h1>
+            <p className="muted" aria-live="polite">
+              {edition === null ? "This edition isn't on this network yet." : unreachable ? "Solana didn't answer just now." : "Reading the edition from Solana…"}
+            </p>
+          </header>
+          {unreachable && edition === undefined && (
+            <button className="btn" style={{ justifySelf: "start" }} onClick={() => { setUnreachable(false); load(); }}>
+              Try again
+            </button>
+          )}
         </div>
       </div>
     );

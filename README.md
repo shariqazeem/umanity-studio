@@ -9,8 +9,7 @@ the next 24 hours, in their own bear's colour. Then it's gone.
 
 - **The daily card.** One per day, the same for everyone, drawn by one public rule from the real market.
   CoinGecko supplies the facts, Solana keeps the record, and the card says "Data: CoinGecko".
-- **Your bear.** A numbered bear in one of five colours, free. The studio pays its rent and every fee. No token,
-  no points.
+- **Your bear.** A numbered bear in one of five colours, free. The studio pays its rent and every fee.
 - **Foils.** 2 USDC for a numbered foil of the day, sold only that day. Pay in USDC, or in any token you hold
   that CoinGecko can price, swapped into exactly 2 USDC in the same transaction.
 - **Editions.** Limited physical cards, and later toys, pre-ordered in escrow with automatic refunds. Nothing is

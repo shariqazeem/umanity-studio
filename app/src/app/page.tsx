@@ -4,10 +4,11 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { DayTile } from "@/components/DayTile";
 import { TodayLive } from "@/components/TodayLive";
-import { REACTIONS, cardDayOf, isoDate, latestDay, longDate, moveLine, weekdayOf } from "@/lib/day";
+import { REACTIONS, cardDayOf, dayArt, isoDate, latestDay, longDate, micro, moveLine, reactionFor, signedPct, weekdayOf } from "@/lib/day";
 import { BEAR, bearArt, colourOf } from "@/lib/editions";
 import { usdRatesAt } from "@/lib/server/days";
 import { dailyState, dayView, yearView } from "@/lib/server/today";
+import { solNow } from "@/lib/server/now";
 import { IS_TEST_CHAIN } from "@/lib/env";
 
 // A link to the home page shows today's card, the same picture a day's own page shares.
@@ -26,10 +27,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const DAILY_RULES = [
   {
-    title: "One rule draws every card.",
-    body: "How far SOL moved from the day's open to its close picks the bear's reaction. Under 2% it stays asleep, under 5% it doesn't look up, under 10% it gives the market a side-eye, and past that it turns away.",
-  },
-  {
     title: "Written on Solana by a key that can do nothing else.",
     body: "Just after midnight UTC the day's facts from CoinGecko are frozen and written on-chain with their hash. The card is drawn from that record, so it can't be changed afterwards, by us or anyone.",
   },
@@ -38,8 +35,8 @@ const DAILY_RULES = [
     body: "Each day can be collected for 24 hours, free, onto your bear's shelf. Then it's gone. Foils are numbered and sold only that day.",
   },
   {
-    title: "No token. No points.",
-    body: "Nothing here trades or pays out. A full month on your shelf earns first access to that month's print, and nothing else.",
+    title: "Your shelf keeps every day.",
+    body: "Every card you collect is kept on your bear's shelf on Solana, with your run and your foils. A day you miss keeps its empty place.",
   },
 ];
 
@@ -62,6 +59,71 @@ const RULES = [
   },
 ];
 
+/** SOL's move for each reaction, as short as a card's margin. */
+const RULE_SHORT = ["SOL under 2%", "2% to 5%", "5% to 10%", "10% or more"];
+
+/**
+ * Today so far: SOL now against the last close, and the reaction it would draw as it stands. It streams in after
+ * the card, and shows nothing if CoinGecko's live price can't be read.
+ */
+async function SoFar({ lastClose }: { lastClose: number }) {
+  const live = await solNow().catch(() => null);
+  if (!live || !(lastClose > 0)) return null;
+  const change = ((live.price - lastClose) / lastClose) * 100;
+  const reaction = reactionFor(micro(lastClose), micro(live.price));
+  const at = new Date(live.at * 1000).toISOString().slice(11, 16);
+  return (
+    <Link href="/days" className="sofar">
+      <span className="sofar-art" style={{ background: colourOf("cherry").backdrop }}>
+        <img src={dayArt("cherry", reaction, 200)} alt="" />
+      </span>
+      <span className="sofar-text">
+        <span className="label">Today so far</span>
+        <span className="sofar-line">
+          SOL <span className="tnum">{signedPct(change)}</span> since 00:00 UTC. As it stands, tomorrow&apos;s card: <b>{REACTIONS[reaction].name}</b>.
+        </span>
+        <span className="small muted">CoinGecko&apos;s price at {at} UTC. The card is drawn just after midnight UTC.</span>
+      </span>
+      <span className="arrow sofar-go">→</span>
+    </Link>
+  );
+}
+
+/** The line the whole studio stands on, and one sentence of what to do about it. */
+function Headline() {
+  return (
+    <>
+      <h1 className="display">
+        Every day the market tries to impress the bear. <span className="quiet">It never does.</span>
+      </h1>
+      <p className="lede">One card a day, drawn by one rule from the day&apos;s real market and written on Solana.</p>
+    </>
+  );
+}
+
+/** The hero's shape while the day is read, so nothing jumps when it arrives. */
+function TodayLoading() {
+  return (
+    <section className="today home" aria-busy="true">
+      <div className="today-head">
+        <p className="label skel" style={{ width: "17em" }}>&nbsp;</p>
+        <Headline />
+      </div>
+      <div className="today-grid">
+        <div className="today-card">
+          <div className="card-wrap">
+            <div className="slot" />
+          </div>
+        </div>
+        <div className="today-panel">
+          <p className="label">Collect the day</p>
+          <p className="small muted">Reading the day from Solana…</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** The day that just ended, collectable until midnight UTC. Rendered per request: the day turns at midnight. */
 async function Today() {
   await connection();
@@ -75,21 +137,16 @@ async function Today() {
   const recent = days.filter((d) => d.index < index).slice(-12).reverse();
   if (!view) return null;
   const r = REACTIONS[view.reaction];
+  const year = new Date().getUTCFullYear();
+  const cherry = colourOf("cherry");
   return (
     <>
-      <section className="today">
+      <section className="today home">
         <div className="today-head">
           <p className="label">
             {weekdayOf(index)} · {longDate(index)}
           </p>
-          <h1 className="display">
-            Every day the market <br className="wide-br" />
-            tries to impress the bear.
-          </h1>
-          <p className="lede">
-            One card a day, drawn by one rule from the day&apos;s real market. Collect it free on Solana, in your bear&apos;s colour, for 24 hours.
-            Then it&apos;s gone.
-          </p>
+          <Headline />
         </div>
         <TodayLive
           day={cardDayOf(view)}
@@ -99,15 +156,20 @@ async function Today() {
         />
         <p className="today-why small ink2">
           <b>{r.name}.</b> {moveLine(view.solChange)} {r.why}{" "}
-          <Link href={`/days/${view.date}`}>See the day&apos;s record</Link>
+          <Link href={`/days/${view.date}`} className="nowrap">
+            The day&apos;s record <span className="arrow">→</span>
+          </Link>
         </p>
       </section>
+      <Suspense fallback={null}>
+        <SoFar lastClose={view.sol.close} />
+      </Suspense>
       {recent.length > 0 && (
         <section className="strip">
           <div className="strip-head">
-            <p className="label">The year in bears</p>
+            <p className="label">The days before</p>
             <Link href="/days" className="small">
-              Every day of {new Date().getUTCFullYear()} <span className="arrow">→</span>
+              Every day of {year} <span className="arrow">→</span>
             </Link>
           </div>
           <ul className="strip-row">
@@ -119,6 +181,33 @@ async function Today() {
           </ul>
         </section>
       )}
+      <section className="section">
+        <div className="section-head">
+          <p className="label">The rule</p>
+          <h2 className="h2">One rule draws every card.</h2>
+          <p className="ink2">How far SOL moved from the day&apos;s open to its close picks the bear&apos;s reaction. Nobody chooses it by hand.</p>
+        </div>
+        <ol className="reacts">
+          {REACTIONS.map((x, i) => {
+            const n = days.filter((d) => d.reaction === i).length;
+            return (
+              <li key={x.key} className={i === view.reaction ? "react on" : "react"}>
+                <span className="react-art" style={{ background: cherry.backdrop }}>
+                  <img src={dayArt("cherry", i, 200)} alt={`The bear: ${x.name.toLowerCase()}`} loading="lazy" />
+                </span>
+                <span className="react-text">
+                  <span className="react-name">{x.name}</span>
+                  <span className="mono react-rule">{RULE_SHORT[i]}</span>
+                  <span className="small muted">
+                    {n > 0 && `${n} ${n === 1 ? "day" : "days"} of ${year}`}
+                    {i === view.reaction && <b className="react-today">{n > 0 && " · "}today&apos;s card</b>}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
     </>
   );
 }
@@ -127,7 +216,7 @@ export default function Home() {
   const cherry = colourOf("cherry");
   return (
     <>
-      <Suspense fallback={<section className="today" aria-busy="true" />}>
+      <Suspense fallback={<TodayLoading />}>
         <Today />
       </Suspense>
 
@@ -177,7 +266,7 @@ export default function Home() {
             </div>
             <div className="lot-side">
               <span className="chip">Preview</span>
-              <span className="small muted">Pre-orders open after the press proof</span>
+              <span className="small muted">Pre-orders open soon</span>
             </div>
             <span className="lot-go arrow">→</span>
           </Link>
@@ -207,14 +296,18 @@ export default function Home() {
       <section className="section">
         <div className="section-head">
           <p className="label">The day</p>
-          <h2 className="h2">The market tries to impress the bear every day. It never does.</h2>
+          <h2 className="h2">Written once. Collected for a day.</h2>
         </div>
         <ol className="rules">
           {DAILY_RULES.map((r, i) => (
-            <li key={r.title} className="rule">
-              <span className="rule-no">0{i + 1}</span>
-              <h3 className="rule-title">{r.title}</h3>
-              <p className="ink2">{r.body}</p>
+            <li key={r.title}>
+              <details className="rule fold">
+                <summary>
+                  <span className="rule-no">0{i + 1}</span>
+                  <h3 className="rule-title">{r.title}</h3>
+                </summary>
+                <p className="ink2">{r.body}</p>
+              </details>
             </li>
           ))}
         </ol>
@@ -227,10 +320,14 @@ export default function Home() {
         </div>
         <ol className="rules">
           {RULES.map((r, i) => (
-            <li key={r.title} className="rule">
-              <span className="rule-no">0{i + 1}</span>
-              <h3 className="rule-title">{r.title}</h3>
-              <p className="ink2">{r.body}</p>
+            <li key={r.title}>
+              <details className="rule fold">
+                <summary>
+                  <span className="rule-no">0{i + 1}</span>
+                  <h3 className="rule-title">{r.title}</h3>
+                </summary>
+                <p className="ink2">{r.body}</p>
+              </details>
             </li>
           ))}
         </ol>

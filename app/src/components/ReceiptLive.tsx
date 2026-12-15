@@ -75,15 +75,47 @@ export function ReceiptLive({ address }: { address: string }) {
     load();
   }, [load]);
 
-  if (status === "reading") return <p className="loading">Reading the receipt from Solana…</p>;
-  if (status === "missing") return <p className="loading">No receipt at this address.</p>;
+  if (status === "reading")
+    return (
+      <div className="rc" aria-busy="true">
+        <div className="rc-card">
+          <div className="slot" />
+        </div>
+        <div className="rc-info">
+          <p className="label">Receipt</p>
+          <p className="muted">Reading the receipt from Solana…</p>
+        </div>
+      </div>
+    );
+  if (status === "missing")
+    return (
+      <div className="page" style={{ maxWidth: 640 }}>
+        <div className="stack">
+          <p className="label">Receipt</p>
+          <h1 className="h2">No receipt at this address.</h1>
+          <p className="ink2">Check the link. A receipt made seconds ago can take a moment to show: reload to look again.</p>
+        </div>
+        <div className="row">
+          <Link className="btn" href="/me">
+            Your shelf
+          </Link>
+          <Link className="btn ghost" href="/editions/001">
+            Edition 001
+          </Link>
+        </div>
+      </div>
+    );
   if (status === "unreachable" || !receipt || !edition)
     return (
-      <div className="loading">
-        <p>Solana didn&apos;t answer just now.</p>
+      <div className="page" style={{ maxWidth: 640 }}>
+        <div className="stack">
+          <p className="label">Receipt</p>
+          <h1 className="h2">Solana didn&apos;t answer just now.</h1>
+          <p className="ink2">The receipt is safe on Solana. This page just couldn&apos;t read it.</p>
+        </div>
         <button
-          className="btn ghost sm"
-          style={{ marginTop: 16 }}
+          className="btn"
+          style={{ justifySelf: "start" }}
           onClick={() => {
             setStatus("reading");
             load();

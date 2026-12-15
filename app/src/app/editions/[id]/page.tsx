@@ -4,7 +4,7 @@ import { EditionLive } from "@/components/EditionLive";
 import { EDITIONS, editionMeta } from "@/lib/editions";
 import { IS_TEST_CHAIN } from "@/lib/env";
 
-// Test runs live only on test chains: mainnet takes no money for an edition before its press proof.
+// Test runs live only on test chains: mainnet takes no money for an edition until it opens for pre-orders.
 function resolve(param: string) {
   const bySlug = EDITIONS.find((e) => e.slug === param);
   const n = bySlug ? bySlug.id : Number(param);

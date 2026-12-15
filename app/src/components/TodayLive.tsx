@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNow } from "@/lib/client/hooks";
 import { useRouter } from "next/navigation";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { BEAR_COLOURS, REACTIONS, dayStart, isoDate, longDate, type CardDay } from "@/lib/day";
+import { BEAR_COLOURS, REACTIONS, dayArt, dayStart, isoDate, longDate, type CardDay } from "@/lib/day";
 import { BEAR, colourOf } from "@/lib/editions";
 import { FOILS_OPEN, SWAPS_ENABLED } from "@/lib/env";
 import { dailyPdas, fetchBear, onShelf, type BearView } from "@/lib/client/daily";
@@ -151,6 +152,38 @@ export function TodayLive({
   }
 
   const open = !!daily && written && left !== "closed";
+  const no = (n: number) => String(n).padStart(4, "0");
+
+  // On a phone the panel starts below the card. While it's off screen, a slim bar keeps it one tap away.
+  // The bar is only a link to the panel: it never signs or sends anything.
+  const panel = useRef<HTMLDivElement>(null);
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const el = panel.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting), { rootMargin: "-64px 0px -40px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // The other colours' cards are fetched ahead, so picking one swaps the bear without a blank frame.
+  useEffect(() => {
+    if (bear) return;
+    const t = setTimeout(() => {
+      for (const k of BEAR_COLOURS) new Image().src = dayArt(k, day.reaction, 500);
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [bear, day.reaction]);
+
+  const status = !daily
+    ? "Collecting opens with the launch."
+    : !written
+      ? "The day is being written on Solana. It's there a few minutes after midnight UTC."
+      : left === "closed"
+        ? "This day's 24 hours are over. The next card arrives just after midnight UTC."
+        : collected
+          ? `${longDate(day.index)} is on your bear's shelf, for good.`
+          : "Free until midnight UTC. Then it's gone.";
 
   return (
     <div className="today-grid">
@@ -162,32 +195,34 @@ export function TodayLive({
           foilNumber={foil ?? undefined}
           rates={rates}
           priority
-          sizes="(min-width: 980px) 400px, 82vw"
+          sizes="(min-width: 900px) 440px, 78vw"
         />
       </figure>
 
-      <div className="today-panel">
+      <div className="today-panel" id="collect" ref={panel}>
         <div className="stack" style={{ gap: 10 }}>
-          <p className="label">{collected ? "On your shelf" : "Collect the day"}</p>
-          <p className="today-status small ink2">
-            {!daily
-              ? "Collecting opens with the launch."
-              : !written
-                ? "The day is being written on Solana. It's there a few minutes after midnight UTC."
-                : left === "closed"
-                  ? "This day's 24 hours are over."
-                  : left
-                    ? `Free, on Solana, for ${left} more. Then it's gone.`
-                    : "Free, on Solana, until midnight UTC. Then it's gone."}
-          </p>
+          <div className="collect-head">
+            <p className="label">{collected ? "On your shelf" : "Collect the day"}</p>
+            {open && left && !collected && (
+              <p className="clock">
+                <i className="live-dot" aria-hidden />
+                {left} left
+              </p>
+            )}
+            {collected && <p className="clock mono">Bear No. {no(bear!.number)}</p>}
+          </div>
+          <p className="today-status ink2">{status}</p>
         </div>
 
         {open && !collected && (
           <>
             {!bear && (
               <div className="stack" style={{ gap: 12 }}>
-                <p className="small">{bear === null ? "Pick your bear's colour. It's yours for good, numbered." : "Your bear's colour"}</p>
-                <div className="swatches" role="radiogroup" aria-label="Your bear's colour">
+                <p className="small between row">
+                  <span>{bear === null ? "Pick your bear's colour. It's numbered, and yours for good." : "Your bear's colour"}</span>
+                  <span className="muted">{colourOf(colour).name}</span>
+                </p>
+                <div className="swatches pick" role="radiogroup" aria-label="Your bear's colour">
                   {BEAR_COLOURS.map((k, i) => (
                     <button
                       key={k}
@@ -204,33 +239,34 @@ export function TodayLive({
               </div>
             )}
             {owner ? (
-              <button className="btn wide" onClick={collect} disabled={!!busy || bear === undefined || !wallet.signTransaction}>
-                {busy === "collect" ? "Collecting…" : bear ? "Collect the day" : `Get your bear and collect the day`}
+              <button className="btn wide" onClick={collect} disabled={!!busy || bear === undefined || !wallet.signTransaction} aria-busy={busy === "collect"}>
+                {busy === "collect" ? "Collecting…" : bear === undefined ? "Reading your wallet…" : bear ? "Collect the day" : "Get your bear and collect the day"}
               </button>
             ) : (
               <WalletButton label="Connect a wallet to collect" />
             )}
+            {error && <p className="small warn" role="alert">{error}</p>}
             <p className="fine">
               {bear
-                ? `Bear No. ${String(bear.number).padStart(4, "0")} · the studio pays the network fee.`
-                : `${daily && daily.bears > 0 ? `${daily.bears} ${daily.bears === 1 ? "bear" : "bears"} so far. ` : ""}The bear is free: the studio pays its rent and the fee. No token, no points.`}
+                ? `Bear No. ${no(bear.number)} · one signature · the studio pays the network fee.`
+                : `${daily && daily.bears > 0 ? `${daily.bears} ${daily.bears === 1 ? "bear" : "bears"} so far. ` : ""}The bear is free: the studio pays its rent and the fee.`}
             </p>
           </>
         )}
 
         {collected && (
           <div className="stack" style={{ gap: 14 }}>
-            <div className="row">
+            <div className="pair">
               <button className="btn" onClick={share}>
                 {shared ? "Link copied" : "Share the card"}
               </button>
-              <a className="btn ghost" href={`/days/${isoDate(day.index)}`}>
-                The day&apos;s record
-              </a>
+              <Link className="btn ghost" href="/me">
+                Your shelf <span className="arrow">→</span>
+              </Link>
             </div>
-            {foil === null && open && (
+            {foil === null && open && !(foiling && FOILS_OPEN) && (
               <div className="foil-offer">
-                <div className="stack" style={{ gap: 4 }}>
+                <div className="stack foil-words" style={{ gap: 4 }}>
                   <p className="h3">Make it foil</p>
                   <p className="small ink2">
                     {FOILS_OPEN ? (
@@ -240,7 +276,7 @@ export function TodayLive({
                     )}
                   </p>
                 </div>
-                {FOILS_OPEN && !foiling && (
+                {FOILS_OPEN && (
                   <button className="btn sm" onClick={() => setFoiling(true)} disabled={!!busy}>
                     Foil · {foilPrice} USDC
                   </button>
@@ -249,23 +285,56 @@ export function TodayLive({
             )}
             {foil === null && open && foiling && FOILS_OPEN && (
               <div className="foil-pay">
+                <div className="row between">
+                  <p className="h3">Make it foil</p>
+                  <p className="mono">{foilPrice} USDC</p>
+                </div>
                 <PayWith pay={pay} faucet={faucet} />
-                <div className="row">
-                  <button className="btn" onClick={buyFoil} disabled={!pay.ready || pay.quoting || !!busy}>
+                <div className="pair stackable">
+                  <button className="btn" onClick={buyFoil} disabled={!pay.ready || pay.quoting || !!busy} aria-busy={busy === "foil"}>
                     {busy === "foil" ? "Approve it in your wallet…" : busy === "faucet" ? "Sending test USDC…" : pay.swapping ? "Swap and make it foil" : `Pay ${foilPrice} USDC`}
                   </button>
                   <button className="btn ghost" onClick={() => setFoiling(false)} disabled={!!busy}>
                     Not now
                   </button>
                 </div>
+                {error && <p className="small warn" role="alert">{error}</p>}
               </div>
             )}
-            {foil !== null && <p className="small">Foil No. {String(foil).padStart(2, "0")} of the day is yours.</p>}
+            {foil !== null && (
+              <p className="foil-owned">
+                <span className="mono">Foil No. {String(foil).padStart(2, "0")}</span>
+                <span className="small ink2">This day&apos;s numbered foil is yours.</span>
+              </p>
+            )}
+            {!(foiling && FOILS_OPEN && foil === null && open) && error && <p className="small warn" role="alert">{error}</p>}
           </div>
         )}
 
-        {error && <p className="small warn">{error}</p>}
+        {!open && !collected && daily && written && (
+          <Link className="btn ghost" href={`/days/${isoDate(day.index)}`} style={{ justifySelf: "start" }}>
+            The day&apos;s record <span className="arrow">→</span>
+          </Link>
+        )}
       </div>
+
+      {open && !collected && away && (
+        <a
+          className="collect-bar"
+          href="#collect"
+          onClick={(e) => {
+            e.preventDefault();
+            const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            panel.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+          }}
+        >
+          <span className="stack" style={{ gap: 0 }}>
+            <b>Today&apos;s card is free</b>
+            {left && <span className="muted tnum">{left} left</span>}
+          </span>
+          <span className="btn sm">Collect</span>
+        </a>
+      )}
     </div>
   );
 }

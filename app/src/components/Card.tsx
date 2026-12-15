@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { bearArt, colourOf } from "@/lib/editions";
 
 /**
- * The piece's digital twin: the card the press prints, numbered in the margin like a limited-edition print, the number in foil.
+ * The piece's digital twin: the printed card, numbered in the margin like a limited-edition print, the number in foil.
  * It tilts under the pointer and the foil catches the light. Nothing on it mentions help: that lives in the record.
  */
 export function Card({

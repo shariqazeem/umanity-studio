@@ -1,0 +1,175 @@
+/*
+  The year in bears. One square a day, the darker the further SOL moved, and one bear beside them.
+  Everything here is built from the tokens in globals.css: ink, paper, the lines, Jost and DM Mono.
+*/
+.yr-page { gap: clamp(14px, 2.4vw, 28px); padding-top: clamp(22px, 3.6vw, 52px); }
+.yr-head { display: grid; gap: 14px; }
+.yr { display: grid; gap: clamp(22px, 2.8vw, 36px); min-width: 0; }
+
+/* today so far: the one live line on the page */
+.yr-live {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%; padding: 12px 0;
+  border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: none;
+  font-size: 15px; text-align: left; cursor: pointer; transition: border-color 0.2s;
+}
+.yr-live:hover { border-color: var(--line-2); }
+.yr-live-move { font-size: 14px; }
+.yr-live-mood { font-weight: 550; }
+.yr-live-when { margin-left: auto; font-size: 14px; }
+@media (max-width: 620px) {
+  .yr-live { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; }
+  .yr-live .chip { justify-self: start; }
+  .yr-live-move, .yr-live-when { justify-self: end; }
+}
+
+/* the stage: the day in hand, and the year */
+.yr-stage { display: grid; gap: 22px; min-width: 0; }
+@media (min-width: 900px) {
+  .yr-stage { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: clamp(32px, 4.5vw, 72px); align-items: start; }
+}
+
+.yr-view { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px 18px; align-items: end; }
+.yr-art { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; }
+.yr-art img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.14);
+  opacity: 0; transition: opacity 0.16s var(--ease);
+}
+.yr-art img.on { opacity: 1; }
+.yr-meta { display: grid; gap: 8px; align-content: end; min-width: 0; padding-bottom: 2px; }
+.yr-name { font-size: clamp(26px, 3vw, 40px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 600; }
+.yr-move { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 14px; line-height: 1.35; }
+.yr-move .mono { font-size: 15px; white-space: nowrap; }
+.yr-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.yr-actions .btn { height: 44px; padding: 0 18px; font-size: 15px; }
+.yr-steps { margin-left: auto; display: inline-flex; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.yr-steps button { width: 44px; height: 44px; border: 0; border-radius: 99px; background: none; font-size: 16px; cursor: pointer; transition: background 0.15s; }
+.yr-steps button:hover:not(:disabled) { background: var(--paper-2); }
+.yr-steps button:active:not(:disabled) { transform: scale(0.94); }
+.yr-steps button:disabled { opacity: 0.25; cursor: default; }
+@media (min-width: 900px) {
+  .yr-view { grid-template-columns: 1fr; gap: 18px; align-items: start; }
+  .yr-art { border-radius: 14px; }
+  .yr-meta { gap: 10px; min-height: 112px; align-content: start; }
+}
+
+.yr-side { display: grid; gap: 16px; min-width: 0; }
+
+/* the four counts, which filter the year */
+.yr-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(10px, 2vw, 28px); border-top: 1px solid var(--ink); }
+.yr-counts button {
+  width: 100%; height: 100%; display: grid; gap: 3px; align-content: start; padding: 12px 0 12px; text-align: left;
+  border: 0; border-bottom: 2px solid transparent; background: none; font-size: 12px; line-height: 1.25; cursor: pointer;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+.yr-counts b { font-size: clamp(26px, 3vw, 44px); line-height: 1; font-weight: 600; letter-spacing: -0.04em; margin-bottom: 5px; }
+.yr-counts button.off { opacity: 0.38; }
+.yr-counts button:hover { opacity: 1; border-bottom-color: var(--line-2); }
+.yr-counts button[aria-pressed="true"] { border-bottom-color: var(--ink); }
+.yr-count-name { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; align-items: baseline; font-weight: 550; font-size: 13px; }
+@media (min-width: 900px) { .yr-counts button { font-size: 14px; padding: 16px 0 14px; } .yr-count-name { font-size: 15px; } }
+
+/* the squares */
+.yr-key, .yr-c { --shade: var(--line); }
+.r0 { --shade: color-mix(in srgb, var(--ink) 9%, var(--paper)); }
+.r1 { --shade: color-mix(in srgb, var(--ink) 27%, var(--paper)); }
+.r2 { --shade: color-mix(in srgb, var(--ink) 60%, var(--paper)); }
+.r3 { --shade: var(--ink); }
+.yr-key { position: relative; display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--shade); vertical-align: -1px; }
+.yr-key.chain { width: 14px; height: 2px; border-radius: 0; background: var(--ink); vertical-align: middle; }
+.yr-key.later { background: none; box-shadow: inset 0 0 0 1px var(--line-2); }
+
+.yr-grid { display: grid; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; border-radius: 4px; outline-offset: 8px; }
+.yr-row { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; }
+.yr-m { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.yr-cells { display: grid; grid-template-columns: repeat(31, minmax(0, 1fr)); }
+.yr-ticks .yr-cells span { font-family: var(--mono); font-size: 11px; line-height: 18px; color: var(--muted); justify-self: center; white-space: nowrap; }
+.yr-c { position: relative; aspect-ratio: 1 / 1.7; }
+.yr-c[data-i] { cursor: pointer; }
+.yr-c::before {
+  content: ""; position: absolute; inset: 2px 1px 5px; border-radius: 2px; background: var(--shade);
+  transition: background 0.2s, box-shadow 0.12s;
+}
+.yr-c.later::before, .yr-c.gap::before { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.yr-c.now::before { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); animation: yr-now 2.4s var(--ease) infinite; }
+@keyframes yr-now { 50% { box-shadow: inset 0 0 0 1.5px var(--line-2); } }
+.yr-c.chain::after { content: ""; position: absolute; left: 0; right: 0; bottom: 1px; height: 1.5px; background: var(--ink); }
+.yr-c.chain:not(.chain + .chain)::after { left: 1px; }
+.yr-c.chain:not(:has(+ .chain))::after { right: 1px; }
+.yr-grid.filtered .yr-c.dim::before { background: color-mix(in srgb, var(--ink) 5%, var(--paper)); }
+.yr-grid.filtered .yr-c.hit::before { background: var(--ink); }
+.yr-c.sel, .yr-c.pin { z-index: 1; }
+.yr-c.pin::before { box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 2.5px var(--muted); }
+.yr-c.sel::before { box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 3px var(--ink); }
+.yr-c.now.sel::before { animation: none; box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 1.5px var(--paper), 0 0 0 3px var(--ink); }
+.yr-mine { position: absolute; left: 50%; top: calc(50% - 1.5px); width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 9px; background: var(--paper); box-shadow: 0 0 0 1px var(--ink); }
+.yr-key .yr-mine { top: 50%; }
+@media (min-width: 900px) {
+  .yr-row { grid-template-columns: 40px minmax(0, 1fr); }
+  .yr-c { aspect-ratio: 1 / 1.06; }
+  .yr-c::before { inset: 2px 2px 7px; border-radius: 3px; }
+  .yr-c.chain::after { bottom: 2px; }
+  .yr-mine { width: 6px; height: 6px; margin: -3px 0 0 -3px; top: calc(50% - 2.5px); }
+}
+@media (prefers-reduced-motion: reduce) { .yr-c.now::before { animation: none; } .yr-art img { transition: none; } }
+
+/* find a day, the bear's colour, the key */
+.yr-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 16px; padding-top: 4px; }
+.yr-find {
+  display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px 0 16px; border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line-2); font-size: 14px; cursor: pointer; transition: box-shadow 0.2s;
+}
+.yr-find:hover, .yr-find:focus-within { box-shadow: inset 0 0 0 1px var(--ink); }
+.yr-find input { height: 36px; border: 0; background: none; color: var(--ink); font-family: var(--mono); font-size: 13px; min-width: 0; }
+.yr-find input:focus-visible { outline: none; }
+.yr .swatch { width: 30px; height: 30px; }
+.yr .swatches { gap: 10px; }
+.yr-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.yr-legend span { white-space: nowrap; }
+.yr-legend .yr-key + .yr-key { margin-left: 2px; }
+.yr-legend .yr-key:last-of-type { margin-right: 6px; }
+
+/* the days worth opening */
+.yr-days { display: grid; gap: 18px; padding-top: 22px; border-top: 1px solid var(--ink); }
+.yr-days-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.yr-days-head .h3 { text-wrap: balance; }
+.yr-clear { white-space: nowrap; }
+.yr-clear { padding: 0; border: 0; background: none; color: var(--ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.yr-tiles { display: grid; border-top: 1px solid var(--line); }
+.yr-tiles .tile { grid-template-columns: 64px minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-content: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.yr-tiles .tile-art { grid-row: 1 / span 3; align-self: center; }
+.yr-tiles .tile-react { margin-top: 0; }
+.tile-label { font-size: 15px; font-weight: 550; line-height: 1.25; letter-spacing: -0.005em; align-self: end; }
+.yr-tiles .tile-meta { color: var(--ink-2); }
+@media (min-width: 760px) {
+  .yr-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; border-top: 0; }
+  .yr-tiles .tile { grid-template-columns: 1fr; row-gap: 6px; padding: 0; border-bottom: 0; align-content: start; }
+  .yr-tiles .tile-art { grid-row: auto; margin-bottom: 4px; }
+}
+/* the days of one reaction: dates and moves, no pictures; the bear beside the year shows the one under the pointer */
+.yr-list { columns: 2; column-gap: 28px; border-top: 1px solid var(--line); }
+@media (min-width: 760px) { .yr-list { columns: 4; column-gap: clamp(28px, 4vw, 56px); } }
+.yr-list li { break-inside: avoid; }
+.yr-list a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 15px; transition: border-color 0.15s; }
+.yr-list a:hover { border-bottom-color: var(--ink); }
+.yr-list .mono { font-size: 13px; color: var(--ink-2); }
+.yr-more { justify-self: start; }
+.yr-src { max-width: 78ch; }
+
+/* on a phone the year comes first, and the counts sit under it as its key */
+@media (max-width: 899px) {
+  .yr-grid { order: 1; }
+  .yr-counts { order: 2; margin-top: 4px; }
+  .yr-foot { order: 3; }
+  .yr-legend { order: 4; }
+}
+
+/* the heading, with today so far beside it on a wide screen */
+.yr-top { display: grid; gap: clamp(14px, 2.4vw, 28px); }
+@media (min-width: 900px) {
+  .yr-top { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; padding-bottom: clamp(20px, 2.4vw, 32px); border-bottom: 1px solid var(--line); }
+  .yr-live { display: grid; grid-template-columns: auto auto; justify-content: end; align-items: baseline; gap: 10px 14px; width: auto; padding: 0 0 4px; border: 0; text-align: right; }
+  .yr-live .chip { grid-column: 1 / -1; justify-self: end; align-self: center; }
+  .yr-live-when { grid-column: 1 / -1; margin: 0; }
+  .yr-live-mood { font-size: 17px; }
+  .yr-live:hover .yr-live-mood { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+}

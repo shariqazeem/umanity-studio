@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { DayCard } from "@/components/DayCard";
+import { DayKeys } from "@/components/DayKeys";
+import { SendDay } from "@/components/SendDay";
 import { VerifyHash } from "@/components/VerifyHash";
-import { REACTIONS, cardDayOf, isoDate, latestDay, longDate, moveLine, numbersOf, parseDate, shortDate, signedPct, sourcesFor, weekdayOf } from "@/lib/day";
+import { REACTIONS, cardDayOf, dayStart, isoDate, latestDay, longDate, moveLine, numbersOf, parseDate, shortDate, signedPct, sourcesFor, weekdayOf } from "@/lib/day";
 import { EXPLORER } from "@/lib/env";
 import { compactUsd, date as when, short, usd } from "@/lib/format";
 
@@ -14,7 +16,18 @@ const bigUsd = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(n);
 import { usdRatesAt } from "@/lib/server/days";
 import { holderCard } from "@/lib/server/holder";
-import { dailyState, dayView } from "@/lib/server/today";
+import { dailyState, dayView, yearView } from "@/lib/server/today";
+import "../year.css";
+import "./day.css";
+
+const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" });
+/** Where a day stands among the year's days of the same reaction. */
+const ONE_OF = [
+  (n: number, y: number) => `One of ${n} days it slept through in ${y}.`,
+  (n: number, y: number) => `One of ${n} days it didn't look up in ${y}.`,
+  (n: number, y: number) => `One of ${n} days it gave a side-eye in ${y}.`,
+  (n: number, y: number) => `One of only ${n} days it turned away in ${y}.`,
+];
 
 type Props = { params: Promise<{ date: string }>; searchParams: Promise<{ b?: string }> };
 
@@ -56,8 +69,41 @@ async function Day({ params, searchParams }: Props) {
   const n = numbersOf(view);
   const record = view.record;
 
+  // The day's place in its year, from the same cached history the year page draws. Only for the running year.
+  const at = new Date(dayStart(index));
+  const year = at.getUTCFullYear();
+  const yearDays = year === new Date().getUTCFullYear() ? await yearView(year, daily?.firstDay ?? null).catch(() => []) : [];
+  const same = yearDays.filter((d) => d.reaction === view.reaction).length;
+  const fall = yearDays.length ? yearDays.reduce((a, d) => (d.solChange < a.solChange ? d : a)) : null;
+  const rise = yearDays.length ? yearDays.reduce((a, d) => (d.solChange > a.solChange ? d : a)) : null;
+  const standing =
+    fall?.index === index ? `The biggest fall of ${year} so far.` : rise?.index === index ? `The biggest rise of ${year} so far.` : same > 1 ? ONE_OF[view.reaction](same, year) : "";
+  const monthFirst = Math.floor(Date.UTC(year, at.getUTCMonth(), 1) / 86_400_000);
+  const monthLen = new Date(Date.UTC(year, at.getUTCMonth() + 1, 0)).getUTCDate();
+  const byIndex = new Map(yearDays.map((d) => [d.index, d]));
+  const prev = `/days/${isoDate(index - 1)}`;
+  const next = index < latest ? `/days/${isoDate(index + 1)}` : undefined;
+  const closes = `${shortDate(index + 2)}, 00:00 UTC`;
+
   return (
-    <div className="rc">
+    <>
+    <DayKeys prev={prev} next={next} />
+    <nav className="day-top" aria-label="Days">
+      <Link href={prev}>
+        <span className="arrow back">←</span> {shortDate(index - 1)}
+      </Link>
+      <Link href="/days" className="muted">The year</Link>
+      {next ? (
+        <Link href={next}>
+          {shortDate(index + 1)} <span className="arrow">→</span>
+        </Link>
+      ) : (
+        <Link href="/">
+          Collect it <span className="arrow">→</span>
+        </Link>
+      )}
+    </nav>
+    <div className="rc day-rc">
       <div className="rc-card">
         <DayCard day={cardDayOf(view)} colour={holder?.colour} bearNumber={holder?.number} foilNumber={holder?.foil} rates={rates} priority />
       </div>
@@ -76,14 +122,61 @@ async function Day({ params, searchParams }: Props) {
               {holder.foil ? `, in foil: No. ${String(holder.foil).padStart(2, "0")} of the day` : ""}.
             </p>
           )}
-          {index === latest && record && (
-            <div className="row">
+          {standing && <p className="small ink2 day-standing">{standing}</p>}
+          <div className="row day-actions">
+            {index === latest && record && (
               <Link className="btn" href="/">
                 Collect it today <span className="arrow">→</span>
               </Link>
-            </div>
+            )}
+            <SendDay
+              path={`/days/${date}${holder ? `?b=${holder.owner}` : ""}`}
+              text={`${longDate(index)}: SOL ${signedPct(view.solChange)}. The bear: ${r.name.toLowerCase()}.`}
+              label="Send this day"
+              className={index === latest && record ? "btn ghost" : "btn"}
+            />
+            {!(index === latest && record) && (
+              <Link className="btn ghost" href="/">
+                Today&apos;s card
+              </Link>
+            )}
+          </div>
+          {record && (
+            <p className="fine">
+              {index === latest ? `Open to collect, free, until ${closes}.` : `Its 24 hours to collect ended on ${closes}.`}
+            </p>
           )}
         </header>
+
+        {yearDays.length > 0 && (
+          <section className="block day-month">
+            <div className="block-head">
+              <h2 className="h3">{MONTH.format(at)}</h2>
+              <Link className="small" href="/days">
+                The whole year <span className="arrow">→</span>
+              </Link>
+            </div>
+            <div className="yr-cells" role="list">
+              {Array.from({ length: monthLen }, (_, k) => {
+                const i = monthFirst + k;
+                const d = byIndex.get(i);
+                return d ? (
+                  <Link
+                    key={i}
+                    role="listitem"
+                    href={`/days/${d.date}`}
+                    className={`yr-c r${d.reaction}${d.record ? " chain" : ""}${i === index ? " sel" : ""}`}
+                    title={`${shortDate(i)}: ${REACTIONS[d.reaction].name}, SOL ${signedPct(d.solChange)}`}
+                    aria-label={`${shortDate(i)}: ${REACTIONS[d.reaction].name}, SOL ${signedPct(d.solChange)}`}
+                    aria-current={i === index ? "page" : undefined}
+                  />
+                ) : (
+                  <span key={i} role="listitem" className="yr-c later" />
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         <section className="block">
           <div className="block-head">
@@ -180,5 +273,6 @@ async function Day({ params, searchParams }: Props) {
         </nav>
       </div>
     </div>
+    </>
   );
 }

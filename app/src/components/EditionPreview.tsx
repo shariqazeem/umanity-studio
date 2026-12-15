@@ -65,9 +65,8 @@ export function EditionPreview() {
           <header className="ed-head">
             <div className="chips">
               <span className="chip solid">Preview</span>
-              <span className="chip">Pre-orders open after the press proof</span>
+              <span className="label">Edition 001</span>
             </div>
-            <p className="label">Edition 001</p>
             <h1 className="title">The unimpressed bear</h1>
             <p className="body">
               Round, chubby, hugging its belly, one brow up. It never smiles. Numbered, foil-stamped cards in six colours, each with its twin on
@@ -75,12 +74,22 @@ export function EditionPreview() {
             </p>
           </header>
 
+          <section className="buy soon" aria-label="Pre-orders">
+            <div className="stack" style={{ gap: 6 }}>
+              <p className="h3">Pre-orders open soon</p>
+              <p className="small ink2">Nothing to pay yet. Until then, today&apos;s card is free to collect until midnight UTC.</p>
+            </div>
+            <Link className="btn" href="/#collect" prefetch={false}>
+              Collect today&apos;s card <span className="arrow">→</span>
+            </Link>
+          </section>
+
           <section className="block">
             <div className="block-head">
               <p className="label">Colour</p>
               <span className="small">{c.name}{c.metal ? " · the smallest run" : ""}</span>
             </div>
-            <div className="swatches" role="radiogroup" aria-label="Colour">
+            <div className="swatches pick" role="radiogroup" aria-label="Colour">
               {BEAR.map((b) => (
                 <button
                   key={b.key}
@@ -187,7 +196,7 @@ export function EditionPreview() {
             alt="Six cards in a row: cherry, sky, butter, mint, caramel and gold."
           />
         </div>
-        <p className="fine">Rendered previews of the spec going to the press. Before pre-orders open, a press proof gets photographed beside them.</p>
+        <p className="fine">Rendered previews of the card&apos;s spec. The cards are made to it once pre-orders fill.</p>
       </section>
     </>
   );

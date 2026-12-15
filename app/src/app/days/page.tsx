@@ -2,17 +2,24 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { YearGrid } from "@/components/YearGrid";
-import { REACTIONS, longDate } from "@/lib/day";
+import { latestDay, longDate } from "@/lib/day";
+import { solNow } from "@/lib/server/now";
 import { dailyState, yearView } from "@/lib/server/today";
+import "./year.css";
 
+const title = "The year in bears · Umanity";
+const description = "Every day of the year, drawn by one rule from CoinGecko's history. The bear wasn't impressed once.";
+const og = { url: "/api/og/year", width: 1200, height: 630 };
 export const metadata: Metadata = {
-  title: "The year in bears · Umanity",
-  description: "Every day of the year, drawn by one rule from CoinGecko's history. The bear wasn't impressed once.",
+  title,
+  description,
+  openGraph: { title, description, url: "/days", siteName: "Umanity", images: [og] },
+  twitter: { card: "summary_large_image", title, description, images: [og.url] },
 };
 
 export default function Page() {
   return (
-    <div className="page">
+    <div className="page yr-page">
       <Suspense fallback={<p className="loading">Drawing the year…</p>}>
         <Year />
       </Suspense>
@@ -23,35 +30,29 @@ export default function Page() {
 async function Year() {
   await connection();
   const year = new Date().getUTCFullYear();
-  const daily = await dailyState().catch(() => null);
-  const days = await yearView(year, daily?.firstDay ?? null);
-  const counts = REACTIONS.map((_, i) => days.filter((d) => d.reaction === i).length);
+  const [daily, live] = await Promise.all([dailyState().catch(() => null), solNow().catch(() => null)]);
+  const days = await yearView(year, daily?.firstDay ?? null).catch(() => []);
   return (
     <>
-      <header className="stack" style={{ gap: 20 }}>
-        <p className="label">The year in bears · {year}</p>
-        <h1 className="title">
-          {days.length} days.
-          <br />
-          Not impressed once.
-        </h1>
-        <p className="lede">
-          Every day of {year}, drawn by the same rule from CoinGecko&apos;s history.
-          {daily ? ` From ${longDate(daily.firstDay)} on, each day is also written on Solana.` : ""}
-        </p>
-        <ul className="year-counts">
-          {REACTIONS.map((r, i) => (
-            <li key={r.key}>
-              <b className="tnum">{counts[i]}</b>
-              <span>{r.name}</span>
-              <span className="muted">{r.rule}</span>
-            </li>
-          ))}
-        </ul>
-      </header>
       <YearGrid
-        days={days.map((d) => ({ index: d.index, date: d.date, reaction: d.reaction, solChange: d.solChange, onChain: !!d.record }))}
-      />
+        year={year}
+        latest={latestDay()}
+        live={live}
+        days={days.map((d) => ({ index: d.index, date: d.date, reaction: d.reaction, solChange: d.solChange, close: d.sol.close, onChain: !!d.record }))}
+      >
+        <header className="yr-head">
+          <p className="label">The year in bears · {year}</p>
+          <h1 className="title">
+            {days.length ? `${days.length} days.` : `${year}.`}
+            <br />
+            Not impressed once.
+          </h1>
+        </header>
+      </YearGrid>
+      <p className="fine yr-src">
+        Every day of {year}, drawn by one rule from CoinGecko&apos;s daily SOL candle: how far the price moved from the open to the close.
+        {daily ? ` From ${longDate(daily.firstDay)} on, each day is also written on Solana.` : ""} Days run midnight to midnight, UTC.
+      </p>
     </>
   );
 }
