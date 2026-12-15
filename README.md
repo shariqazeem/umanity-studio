@@ -23,9 +23,9 @@ Nothing from it is used here.
 
 | Today's card, before collecting | A foil on the shelf |
 | --- | --- |
-| ![The home page: 14 December's card in cherry, SOL down 2.8%, doesn't look up, with the countdown and the colour picker](docs/today.jpg) | ![A day collected in foil, numbered Foil 06](docs/foil.jpg) |
+| ![The home page's first screen: today's bear, filmed, beside "A new bear every day. SOL's move sets its mood." and the button to collect today's card](docs/today.jpg) | ![A day collected in foil, numbered Foil 06](docs/foil.jpg) |
 | **A day's record: CoinGecko's facts, the Solana account, and the hash checked in the browser** | **The year in bears: every day of 2026 from CoinGecko's history** |
-| ![The page for 14 December 2026 on mainnet: CoinGecko's facts, the Solana account, and the hash matching in the browser](docs/day.jpg) | ![348 days, not impressed once: every day of 2026 as a square, darker the further SOL moved, beside the bear and its counts, 195 asleep, 111 doesn't look up, 34 side-eye, 8 turns away](docs/year.jpg) |
+| ![The page for 14 December 2026 on mainnet: CoinGecko's facts, the Solana account, and the hash matching in the browser](docs/day.jpg) | ![348 days, mostly asleep: every day of 2026 as a square, darker the further SOL moved, beside the bear and its counts, 195 asleep, 111 doesn't look up, 34 side-eye, 8 turns away](docs/year.jpg) |
 
 ## The rule
 
