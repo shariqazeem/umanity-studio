@@ -20,13 +20,13 @@ the next 24 hours, in their own bear's colour. Then it's gone.
 was written from 12 December 2026. Umanity's earlier giving app is a separate project, closed on 5 December.
 Nothing from it is used here.
 
-**Live:** [umanity.studio](https://umanity.studio) · **Program:** `E13BjRztWDboayQXThfKkppChiVz22FXue7u613WXYJV` (devnet)
+**Live:** [umanity.studio](https://umanity.studio) · **Program:** `E13BjRztWDboayQXThfKkppChiVz22FXue7u613WXYJV` on Solana mainnet since 15 December 2026 (the same address on devnet)
 
 | Today's card, before collecting | A foil on the shelf |
 | --- | --- |
-| ![The home page: the day that just ended, the bear's card in sky, and the colour picker](docs/today.jpg) | ![The same day collected in foil, numbered Foil 06](docs/foil.jpg) |
+| ![The home page: 14 December's card in cherry, SOL down 2.8%, doesn't look up, with the countdown and the colour picker](docs/today.jpg) | ![A day collected in foil, numbered Foil 06](docs/foil.jpg) |
 | **A day's record: CoinGecko's facts, the Solana account, and the hash checked in the browser** | **The year in bears: every day of 2026 from CoinGecko's history** |
-| ![The page for 4 December 2026: SOL fell 16.3%, the bear turns away](docs/day.jpg) | ![346 days, not impressed once: 194 asleep, 110 doesn't look up, 34 side-eye, 8 turns away](docs/year.jpg) |
+| ![The page for 14 December 2026 on mainnet: CoinGecko's facts, the Solana account, and the hash matching in the browser](docs/day.jpg) | ![348 days, not impressed once: 195 asleep, 111 doesn't look up, 34 side-eye, 8 turns away](docs/year.jpg) |
 
 ## The rule
 
@@ -129,7 +129,7 @@ scripts/build-program.sh     # the program as SBPF v3, into target/deploy
 anchor test --skip-build     # 19 tests on a local validator: editions, refunds, help, and the daily
 ```
 
-The app, against devnet, where the program is deployed:
+The app, against devnet (the program has the same address on devnet and mainnet):
 
 ```bash
 cd app && npm install --legacy-peer-deps
@@ -167,9 +167,9 @@ and writes `app/.env.development.local`.
 
 ## Honest limits
 
-- **Devnet for now.** The program runs on devnet until its mainnet launch. The program is upgradeable, and its
-  upgrade authority is one key held by the studio. Before real editions it moves to a multisig, or the
-  program is made immutable.
+- **One key can upgrade the program.** It runs on mainnet since 15 December 2026 and is upgradeable; its upgrade
+  authority is one key held by the studio. Before paid editions it moves to a multisig, or the program is made
+  immutable.
 - **The scribe is trusted for the numbers, not the mood.** The program can't read CoinGecko. It trusts the
   scribe's numbers, and anyone can compare them with CoinGecko's public history on the day's page. The
   program computes the reaction from those numbers. A day, once written, can't be rewritten.
