@@ -112,8 +112,8 @@ function Hero({ reaction, change }: { reaction?: number; change?: number }) {
           <span>A new bear every day.</span> <span>SOL&apos;s move sets its mood.</span>
         </h1>
         <p className="lede">
-          Umanity makes characters you collect. The bear is first: a free card every day, and soon a real, numbered card sent to your
-          door.
+          Umanity makes characters you collect. The bear is first: a free card every day, and next a real numbered card, printed
+          if enough people order it.
         </p>
         <div className="hero-actions">
           <a className="btn" href="#today">
