@@ -649,3 +649,52 @@ details[open] > summary::before { content: "– "; }
 
 /* today's card follows the film: a quiet heading for the day it comes from */
 .today.home .today-head .h2 { font-size: clamp(24px, 2.4vw, 34px); letter-spacing: -0.02em; }
+
+/* ---------- the logo: the bear's look over the name, its right eye where the i's dot would be ---------- */
+.logo { display: inline-flex; flex-direction: column; align-items: flex-start; font-size: 22px; color: var(--ink); }
+@media (min-width: 900px) { .top .logo { font-size: 24px; } }
+.logo-word { display: block; font-weight: 600; letter-spacing: -0.025em; line-height: 0.78; white-space: nowrap; }
+.logo-look { display: block; width: 2.14em; height: auto; margin: 0 0 0.14em 0.763em; overflow: visible; } /* the right eye (85.3% across the look) stands over the i (2.589em into the word) */
+.top-mark, .foot-mark { display: inline-flex; text-decoration: none; padding: 6px 0 9px; }
+.foot .logo { font-size: 19px; }
+
+/* ---------- what Umanity is and is becoming: now, next, later ---------- */
+.path { padding: clamp(28px, 4.2vw, 64px) var(--gutter) clamp(32px, 4.2vw, 64px); display: grid; gap: clamp(22px, 3vw, 40px); border-bottom: 1px solid var(--line); scroll-margin-top: var(--head); }
+.path-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2.2vw, 32px); }
+.path-step { display: grid; gap: 4px; align-content: start; text-decoration: none; }
+.path-art { display: block; aspect-ratio: 4 / 5; border-radius: clamp(8px, 1vw, 14px); overflow: hidden; margin-bottom: 8px; }
+.path-art img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); transition: transform 0.5s var(--ease); }
+.path-art img.cover { transform: none; }
+a.path-step:hover .path-art img { transform: scale(1.18); }
+a.path-step:hover .path-art img.cover { transform: scale(1.04); }
+.path .label { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.path .dot { width: 6px; height: 6px; border-radius: 99px; }
+.path .dot.live { background: #1f9d55; box-shadow: 0 0 0 3px rgb(31 157 85 / 0.18); }
+.path-name { font-size: clamp(17px, 2.1vw, 30px); line-height: 1.1; font-weight: 600; letter-spacing: -0.022em; text-wrap: balance; }
+.path-step .small { text-wrap: pretty; }
+.path-rule { display: grid; gap: 14px; padding-top: clamp(18px, 2.4vw, 28px); border-top: 1px solid var(--ink); }
+.path-ends { display: grid; gap: 10px; color: var(--ink-2); }
+.path-ends li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; }
+.path-ends b { font-weight: 600; color: var(--ink); }
+.path-bar { position: relative; height: 8px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line-2); overflow: hidden; }
+.path-bar::after { content: ""; position: absolute; inset: 0 62% 0 0; background: var(--ink); border-radius: 99px; }
+.path-bar.full::after { inset: 0; }
+@media (max-width: 599px) {
+  .path-step .small { font-size: 13px; line-height: 1.35; }
+  .path .label { font-size: 11px; }
+}
+.path-card { position: absolute; left: 14%; right: 14%; top: 50%; translate: 0 -50%; display: grid; background: var(--paper); border-radius: 5%; padding: 6% 6% 0; box-shadow: 0 1px 2px rgb(14 14 15 / 0.08), 0 10px 24px rgb(14 14 15 / 0.1); container-type: inline-size; }
+.path-art { position: relative; }
+.path-art .path-card img { aspect-ratio: 63 / 74; transform: none; border-radius: 3%; }
+a.path-step:hover .path-art .path-card img { transform: none; }
+.path-card { transition: transform 0.5s var(--ease); }
+a.path-step:hover .path-card { transform: translateY(-2%); }
+.path-card-foot { font-size: 9cqw; font-weight: 600; letter-spacing: -0.02em; line-height: 1; padding: 7% 0 8%; white-space: nowrap; }
+@media (min-width: 900px) {
+  .path { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(40px, 5vw, 88px); align-items: center; }
+  .path-rule { border-top: 0; padding-top: 0; gap: 22px; }
+  .path-ends { font-size: 17px; }
+  .path-note { grid-column: 1 / -1; }
+  .path-name { font-size: clamp(19px, 1.7vw, 26px); }
+}
+.rules-note { max-width: 64ch; }

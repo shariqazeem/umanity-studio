@@ -38,7 +38,7 @@ export async function confirm(connection: Connection, signature: string, lastVal
     if (s?.err) throw new Error(explain(JSON.stringify(s.err)));
     if (s && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) return;
     if ((await connection.getBlockHeight("confirmed")) > lastValidBlockHeight) {
-      throw new Error("The transaction expired before it landed. Nothing was taken. Try again.");
+      throw new Error("It took too long and didn't go through. Nothing was taken. Try again.");
     }
     await new Promise((r) => setTimeout(r, 1000));
   }

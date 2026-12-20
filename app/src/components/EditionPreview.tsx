@@ -7,10 +7,10 @@ import { Card } from "./Card";
 import { IS_TEST_CHAIN } from "@/lib/env";
 
 const HOW = [
-  "Pick a colour and pre-order in your own money. Your number is yours straight away.",
-  "If the run fills by its deadline, the cards are printed and shipped.",
-  "If it doesn't fill, everyone gets everything back.",
-  "A fixed share of every card is locked for help, for one organisation named before pre-orders open, and is paid only on proof.",
+  "Pick a colour and pre-order. Your number is yours straight away, and your money is held by code on Solana, not by us.",
+  "If enough people pre-order by the deadline, we print the cards and ship them.",
+  "If not, the code sends everyone their money back, in full.",
+  "A fixed share of every card, named before pre-orders open, is set aside for one organisation and paid only on proof.",
 ];
 
 /** A rendered shot of the printed card, in two widths. */
@@ -69,8 +69,8 @@ export function EditionPreview() {
             </div>
             <h1 className="title">The unimpressed bear</h1>
             <p className="body">
-              Round, chubby, hugging its belly, one brow up. It never smiles. Numbered, foil-stamped cards in six colours, each with its twin on
-              Solana.
+              Round, chubby, hugging its belly, one brow up. It never smiles. A real card, numbered in foil, in six colours, each with a matching
+              card on Solana.
             </p>
           </header>
 
@@ -117,8 +117,8 @@ export function EditionPreview() {
                 <dd>Foil-stamped</dd>
                 <dt>Back</dt>
                 <dd>The edition, the number and a code that opens its record</dd>
-                <dt>Twin</dt>
-                <dd>A receipt on Solana, shown as this card</dd>
+                <dt>On Solana</dt>
+                <dd>A matching card in your wallet: your receipt</dd>
               </dl>
             </div>
             <p className="fine">
@@ -196,7 +196,7 @@ export function EditionPreview() {
             alt="Six cards in a row: cherry, sky, butter, mint, caramel and gold."
           />
         </div>
-        <p className="fine">Rendered previews of the card&apos;s spec. The cards are made to it once pre-orders fill.</p>
+        <p className="fine">Renders, shown as a preview. The real cards are made to this spec once enough people pre-order.</p>
       </section>
     </>
   );

@@ -216,7 +216,7 @@ export function YearGrid({
             </span>
             <span className="mono yr-live-move">SOL {signedPct(soFar.change)}</span>
             <span className="yr-live-mood">{SO_FAR[soFar.reaction]}.</span>
-            <span className="muted yr-live-when">{settles ? `Settles in ${settles}` : "Settles at 00:00 UTC"}</span>
+            <span className="muted yr-live-when">{settles ? `Decided in ${settles}` : "Decided at midnight UTC"}</span>
           </button>
         )}
       </div>
@@ -251,7 +251,7 @@ export function YearGrid({
                     : shownIndex === latest && settles
                       ? `open to collect for ${settles}`
                       : shown?.onChain
-                        ? "written on Solana"
+                        ? "saved on Solana"
                         : "open to close"}
               </span>
             </p>
@@ -423,7 +423,7 @@ export function YearGrid({
               <i className="yr-key r3" /> the darker, the further SOL moved
             </span>
             <span>
-              <i className="yr-key chain" /> written on Solana
+              <i className="yr-key chain" /> saved on Solana
             </span>
             {shelf && (
               <span>

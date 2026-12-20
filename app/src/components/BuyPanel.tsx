@@ -102,7 +102,7 @@ export function BuyPanel({ edition, onBought }: { edition: EditionView; onBought
 
       {!wallet.publicKey ? (
         <>
-          <p className="small ink2">Pay in USDC, or with a token you already hold. Any swap happens in the same transaction, so the edition only ever receives USDC.</p>
+          <p className="small ink2">Pay in USDC (digital dollars), or with another token you hold. It&apos;s swapped to USDC in the same step.</p>
           <WalletButton label="Connect a wallet to pre-order" />
         </>
       ) : (

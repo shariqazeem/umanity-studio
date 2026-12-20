@@ -129,7 +129,7 @@ export function PayWith({ pay, faucet, faucetLabel }: { pay: PayWithState; fauce
                 ))}
             </ul>
             <p style={{ marginTop: 8 }}>
-              A token is offered only if CoinGecko prices it, it has at least {compactUsd(POLICY.minLiquidityUsd)} of liquidity, and you hold enough of it.
+              A token is offered only if CoinGecko prices it, at least {compactUsd(POLICY.minLiquidityUsd)} of it can be traded (so the price is fair), and you hold enough of it.
             </p>
           </details>
         )}

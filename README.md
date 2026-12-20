@@ -2,19 +2,25 @@
 
 **A new bear every day. SOL's move sets its mood.**
 
-Umanity is a collectibles studio on Solana. Its first character is the unimpressed bear. Each day just
+Umanity makes characters you collect: a free card every day, and soon real, numbered cards sent to your door.
+It's a collectibles studio on Solana. Nothing real is made until enough people have pre-ordered it, and if they
+don't, the code sends everyone their money back.
+
+Its first character is the unimpressed bear. Each day just
 after midnight UTC, the bear looks back at the day that ended. CoinGecko's numbers set its mood: asleep,
 doesn't look up, side-eye, or turns away. The day is written on Solana as a card anyone can collect, free, for
 the next 24 hours, in their own bear's colour. Then it's gone.
 
 - **The daily card.** One per day, the same for everyone, drawn by one public rule from the real market.
   CoinGecko supplies the facts, Solana keeps the record, and the card says "Data: CoinGecko".
-- **Your bear.** A numbered bear in one of five colours, free. The studio pays its rent and every fee.
+- **Your bear.** A numbered bear in one of five colours, free. The studio pays every Solana fee, so a new
+  wallet can be empty.
 - **Foils.** 2 USDC for a numbered foil of the day, sold only that day. Pay in USDC, or in any well-traded token
   you hold: CoinGecko prices it and checks its liquidity, and Jupiter swaps it into exactly 2 USDC in the same
   transaction.
-- **Editions.** Limited physical cards, and later toys, pre-ordered in escrow with automatic refunds. Nothing is
-  made until it sells.
+- **Editions.** Real, numbered cards, and later prints and toys. A pre-order is held by code on Solana (an
+  escrow), not by the studio. If the run fills, the cards are printed and shipped. If it doesn't, everyone is
+  refunded in full. The code guarantees the refund; making and shipping is the studio's job.
 
 **Built for the Long Tail hackathon (CoinGecko × Superteam), Consumer track.** Everything in this repository
 was written from 12 December 2026. Umanity's earlier giving app is a separate project, closed on 5 December.

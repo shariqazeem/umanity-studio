@@ -164,7 +164,7 @@ export function EditionLive({ id }: { id: number }) {
             <span><i className="help" />Help<b>{usdc(edition.help)}</b></span>
             <span><i className="res" />Reserve<b>{usdc(edition.reserve)}</b></span>
           </div>
-          <p className="fine">Fixed in the program when the edition was made. Nobody can change it. The reserve covers damage, losses and refunds until every piece is delivered.</p>
+          <p className="fine">Set in the code on Solana when the edition was made, with no way to edit it. The reserve covers damage, losses and refunds until every piece has shipped.</p>
         </section>
 
         <section className="block">

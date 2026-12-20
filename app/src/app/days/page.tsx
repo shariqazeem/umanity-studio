@@ -50,8 +50,8 @@ async function Year() {
         </header>
       </YearGrid>
       <p className="fine yr-src">
-        Every day of {year}, drawn by one rule from CoinGecko&apos;s daily SOL candle: how far the price moved from the open to the close.
-        {daily ? ` From ${longDate(daily.firstDay)} on, each day is also written on Solana.` : ""} Days run midnight to midnight, UTC.
+        Every day of {year}, drawn by one rule from CoinGecko&apos;s daily SOL price: how far it moved from the day&apos;s open to its close.
+        {daily ? ` From ${longDate(daily.firstDay)} on, each day is also saved on Solana.` : ""} Days run midnight to midnight, UTC.
       </p>
     </>
   );

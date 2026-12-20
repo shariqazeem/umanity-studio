@@ -214,19 +214,19 @@ async function Day({ params, searchParams }: Props) {
           {record ? (
             <>
               <dl className="facts">
-                <dt>Account</dt>
+                <dt>Address on Solana</dt>
                 <dd>
                   <a className="mono" href={EXPLORER("address", record.address)} target="_blank" rel="noreferrer">
                     {short(record.address)}
                   </a>
                 </dd>
-                <dt>Written</dt>
+                <dt>Saved</dt>
                 <dd>{when(record.postedAt)}</dd>
                 <dt>Collected</dt>
                 <dd className="mono">{record.collected}</dd>
                 <dt>Foils</dt>
                 <dd className="mono">{record.foils}</dd>
-                <dt>Facts hash</dt>
+                <dt>Fingerprint (sha256)</dt>
                 <dd className="mono">{record.factsHash.slice(0, 16)}…</dd>
               </dl>
               <VerifyHash
@@ -239,7 +239,7 @@ async function Day({ params, searchParams }: Props) {
             <p className="small ink2">
               {daily && index < daily.firstDay
                 ? "This day came before the daily began, so it's drawn from CoinGecko's history by the same rule and isn't on Solana."
-                : "Not written yet. The scribe writes each day just after midnight UTC."}
+                : "Not saved yet. Each day is saved on Solana just after midnight UTC."}
             </p>
           )}
         </section>
@@ -254,7 +254,7 @@ async function Day({ params, searchParams }: Props) {
               </li>
             ))}
           </ol>
-          <p className="fine">SOL&apos;s move from the day&apos;s open to its close, in basis points, rounded down. The program on Solana applies the same rule.</p>
+          <p className="fine">SOL&apos;s move from the day&apos;s open to its close, in hundredths of a percent, rounded down. The code on Solana works out the reaction by the same rule.</p>
         </section>
 
         <section className="block">

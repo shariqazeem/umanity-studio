@@ -40,11 +40,11 @@ export async function GET(req: Request) {
     });
     if (verdict.ok && safety?.honeypot === "yes") {
       verdict.ok = false;
-      verdict.reason = "CoinGecko flags this token as a honeypot.";
+      verdict.reason = "CoinGecko flags this token as a scam, so it can't be used.";
     }
     if (verdict.ok && (token.liquidityUsd ?? 0) < POLICY.minLiquidityUsd) {
       verdict.ok = false;
-      verdict.reason = "This token has too little liquidity to pay with safely.";
+      verdict.reason = "This token isn't traded enough to price fairly.";
     }
     if (verdict.ok && (token.volume24hUsd ?? 0) < POLICY.minVolume24hUsd) {
       verdict.ok = false;

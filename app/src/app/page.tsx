@@ -15,9 +15,9 @@ import { IS_TEST_CHAIN } from "@/lib/env";
 // A link to the home page shows today's card, the same picture a day's own page shares.
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
-  const og = `/api/og/day?d=${isoDate(latestDay())}`;
+  const og = `/api/og/day?d=${isoDate(latestDay())}&home=1`;
   const title = "Umanity";
-  const description = "A new bear every day, its mood set by SOL's move. Collect it free on Solana for 24 hours, and make the big days foil.";
+  const description = "A new bear every day, its mood set by SOL's move. Free to collect on Solana for 24 hours. Real numbered cards next.";
   return {
     title,
     description,
@@ -28,12 +28,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const DAILY_RULES = [
   {
-    title: "Written on Solana by a key that can do nothing else.",
-    body: "Just after midnight UTC the day's facts from CoinGecko are frozen and written on-chain with their hash. The card is drawn from that record, so it can't be changed afterwards, by us or anyone.",
+    title: "Saved on Solana, once.",
+    body: "Just after midnight UTC we save the day's numbers from CoinGecko on Solana. The card is drawn from that record. The code lets a day be saved once and has no way to edit it, and anyone can check the numbers on the day's page.",
   },
   {
     title: "Collect it while it's new.",
-    body: "Each day can be collected for 24 hours, free, onto your bear's shelf. Then it's gone. Foils are numbered and sold only that day.",
+    body: "Each day can be collected for 24 hours, free, onto your bear's shelf. Then it's gone. A foil is a numbered version of the day's card, sold only that day.",
   },
   {
     title: "Your shelf keeps every day.",
@@ -43,20 +43,24 @@ const DAILY_RULES = [
 
 const RULES = [
   {
-    title: "Pay in your own money.",
-    body: "USDC, or a token you already hold. CoinGecko prices it and any swap happens in the same transaction, so the edition only ever receives USDC.",
+    title: "Your money is held, not spent.",
+    body: "A pre-order goes to the code on Solana, not to us. It stays there until the run's deadline.",
   },
   {
-    title: "Doesn't sell? Everyone's refunded.",
-    body: "Every edition has a minimum and a deadline. If it doesn't fill in time, anyone can send each buyer their full refund.",
+    title: "Doesn't fill? Everyone's refunded.",
+    body: "Every edition has a minimum and a deadline. If it doesn't fill in time, the code sends each buyer their full refund, and anyone can press the button.",
   },
   {
-    title: "Help, locked in.",
-    body: "A fixed share of every piece sits in its own vault for one organisation, named before the edition opens. It's paid only after proof is posted and stands through a review window, or it goes back to the buyers.",
+    title: "Fills? We print and ship.",
+    body: "Only then is the money released to make the cards. The refund is guaranteed by code. Printing and shipping is our job and our promise, and part of the money stays held for lost or damaged pieces until every card has shipped.",
   },
   {
-    title: "No key can move it anywhere else.",
-    body: "Not even ours. The help share can go to the named organisation or back to the people who paid, and nowhere else, because a Solana program says so.",
+    title: "Pay with what you have.",
+    body: "USDC (digital dollars), or another token you already hold. It's swapped to USDC in the same step, at a price checked against CoinGecko.",
+  },
+  {
+    title: "A fixed share is set aside.",
+    body: "A share of every card, named before pre-orders open, is held for one organisation. It's paid only after proof is posted and stands through a review window, or it goes back to the buyers. The code allows nowhere else.",
   },
 ];
 
@@ -81,9 +85,9 @@ async function SoFar({ lastClose }: { lastClose: number }) {
       <span className="sofar-text">
         <span className="label">Today so far</span>
         <span className="sofar-line">
-          SOL <span className="tnum">{signedPct(change)}</span> since 00:00 UTC. As it stands, tomorrow&apos;s card: <b>{REACTIONS[reaction].name}</b>.
+          SOL is <span className="tnum">{signedPct(change)}</span> since midnight UTC. As it stands, tomorrow&apos;s card: <b>{REACTIONS[reaction].name}</b>.
         </span>
-        <span className="small muted">CoinGecko&apos;s price at {at} UTC. The card is drawn just after midnight UTC.</span>
+        <span className="small muted">CoinGecko&apos;s price at {at} UTC. The card is made just after midnight UTC.</span>
       </span>
       <span className="arrow sofar-go">→</span>
     </Link>
@@ -103,20 +107,20 @@ function Hero({ reaction, change }: { reaction?: number; change?: number }) {
     <section className="hero">
       <HeroFilm mood={day ? FILMS[reaction] : null} />
       <div className="hero-text">
-        <p className="label">{IS_TEST_CHAIN ? "Edition 001 · On a Solana test chain" : "Edition 001 · Live on Solana"}</p>
+        <p className="label">{IS_TEST_CHAIN ? "A collectibles studio · on a Solana test network" : "A collectibles studio · on Solana"}</p>
         <h1 className="hero-title">
           <span>A new bear every day.</span> <span>SOL&apos;s move sets its mood.</span>
         </h1>
         <p className="lede">
-          Today&apos;s card is free to collect for 24 hours, and you don&apos;t need any SOL: we pay the fee. Keep the days you were there, and
-          make the big ones foil.
+          Umanity makes characters you collect. The bear is first: a free card every day, and soon a real, numbered card sent to your
+          door.
         </p>
         <div className="hero-actions">
           <a className="btn" href="#today">
             Collect today&apos;s card <span className="arrow">↓</span>
           </a>
-          <a className="btn ghost" href="#how">
-            How it works
+          <a className="btn ghost" href="#umanity">
+            What Umanity is
           </a>
         </div>
         <p className="hero-now" aria-live="polite">
@@ -136,6 +140,73 @@ function Hero({ reaction, change }: { reaction?: number; change?: number }) {
   );
 }
 
+/**
+ * What Umanity is and what it's becoming, in three pictures: the free card a day (live), the real numbered card
+ * (a render until pre-orders fill), then prints and toys. Under them, the one rule every real object is sold by.
+ */
+function Path({ reaction = 1 }: { reaction?: number }) {
+  const cherry = colourOf("cherry");
+  return (
+    <section className="path" id="umanity" aria-label="What Umanity is, and what it's becoming">
+      <ol className="path-row">
+        <li>
+          <a href="#today" className="path-step">
+            <span className="path-art" style={{ background: "#ecebe8" }}>
+              <span className="path-card">
+                <img src={dayArt("cherry", reaction, 500)} alt="Today's bear card" style={{ background: cherry.backdrop }} />
+                <span className="path-card-foot">{REACTIONS[reaction].name}</span>
+              </span>
+            </span>
+            <span className="label">
+              <i className="dot live" /> Now
+            </span>
+            <span className="path-name">A card a day</span>
+            <span className="small ink2">Free, on Solana.</span>
+          </a>
+        </li>
+        <li>
+          <Link href="/editions/001" className="path-step">
+            <span className="path-art" style={{ background: "#e3a39f" }}>
+              <img className="cover" src="/editions/001/card/hero-cherry-800.webp" alt="A render of the printed card: the bear, with a number stamped in foil" />
+            </span>
+            <span className="label">Next</span>
+            <span className="path-name">A real foil card</span>
+            <span className="small ink2">Numbered. Not on sale yet.</span>
+          </Link>
+        </li>
+        <li>
+          <span className="path-step">
+            <span className="path-art" style={{ background: colourOf("gold").backdrop }}>
+              <img src={bearArt("gold", 600)} alt="The bear in gold" />
+            </span>
+            <span className="label">Later</span>
+            <span className="path-name">Prints and toys</span>
+            <span className="small ink2">Sold the same way.</span>
+          </span>
+        </li>
+      </ol>
+      <div className="path-rule">
+        <h2 className="h2">Made only if enough people want one.</h2>
+        <ul className="path-ends">
+          <li>
+            <span className="path-bar full" aria-hidden />
+            <span>
+              <b>Enough pre-orders:</b> we print and ship.
+            </span>
+          </li>
+          <li>
+            <span className="path-bar" aria-hidden />
+            <span>
+              <b>Not enough:</b> everyone gets their money back, sent by code on Solana.
+            </span>
+          </li>
+        </ul>
+      </div>
+      <p className="tiny muted path-note">The foil card and the gold bear are renders, shown as a preview.</p>
+    </section>
+  );
+}
+
 /** Today's card heading: the day it comes from. */
 function TodayHead({ index }: { index?: number }) {
   return (
@@ -151,6 +222,7 @@ function TodayLoading() {
   return (
     <>
     <Hero />
+    <Path />
     <section className="today home" id="today" aria-busy="true">
       <TodayHead />
       <div className="today-grid">
@@ -187,6 +259,7 @@ async function Today() {
   return (
     <>
       <Hero reaction={view.reaction} change={view.solChange} />
+      <Path reaction={view.reaction} />
       <section className="today home" id="today">
         <TodayHead index={index} />
         <TodayLive
@@ -227,8 +300,8 @@ async function Today() {
           <p className="label">How it works</p>
           <h2 className="h2">Every midnight UTC, the bear reacts to SOL&apos;s day.</h2>
           <p className="ink2">
-            We take SOL&apos;s move from the day&apos;s open to its close, from CoinGecko. The bigger the move, the harder the bear ignores it.
-            Then the day is written on Solana, so nobody can change it, us included.
+            SOL is Solana&apos;s coin. Each day we take how far its price moved, from CoinGecko. The bigger the move, the harder the bear
+            ignores it. Then the day is saved on Solana, where anyone can check it.
           </p>
         </div>
         <ol className="reacts">
@@ -281,7 +354,7 @@ export default function Home() {
         <ul className="family-grid">
           {BEAR.map((b) => (
             <li key={b.key} style={{ background: b.backdrop }}>
-              <img src={bearArt(b.key, 600)} alt={`The bear in ${b.name.toLowerCase()}`} loading="lazy" />
+              <img src={bearArt(b.key, 600)} alt={`The bear in ${b.name.toLowerCase()}`} />
               <span>{b.name}</span>
             </li>
           ))}
@@ -303,11 +376,11 @@ export default function Home() {
 
       <section className="section">
         <div className="section-head">
-          <p className="label">Editions · Printed cards</p>
+          <p className="label">Edition 001 · The first real cards</p>
           <h2 className="title">The bear, printed and numbered.</h2>
           <p className="lede">
-            Edition 001 is a foil-stamped card of the bear in six colours, numbered one by one. Pre-order with USDC or any token you hold.
-            Nothing is printed until the edition fills, and if it doesn&apos;t, everyone is refunded.
+            A real card of the bear in six colours, each with its number stamped in foil. Nothing is printed until enough people pre-order,
+            and if they don&apos;t, everyone is refunded.
           </p>
         </div>
         <div className="catalogue">
@@ -336,7 +409,7 @@ export default function Home() {
               <div className="lot-main">
                 <span className="lot-no wide-hide">T1</span>
                 <span className="lot-title">Test run</span>
-                <span className="small ink2">The whole flow for 1 USDC on a test chain: pay, get a numbered receipt, watch the rules work.</span>
+                <span className="small ink2">The whole flow for 1 test USDC: pay, get a numbered receipt, watch the rules work.</span>
               </div>
               <div className="lot-side">
                 <span className="chip">
@@ -352,8 +425,8 @@ export default function Home() {
 
       <section className="section">
         <div className="section-head">
-          <p className="label">Edition rules</p>
-          <h2 className="h2">Written into a Solana program. Nobody can change them, us included.</h2>
+          <p className="label">How pre-orders work</p>
+          <h2 className="h2">The rules are code on Solana, open for anyone to read.</h2>
         </div>
         <ol className="rules">
           {RULES.map((r, i) => (
@@ -368,6 +441,10 @@ export default function Home() {
             </li>
           ))}
         </ol>
+        <p className="small ink2 rules-note">
+          One thing to know: today one key, held by the studio, can still update this code. Before any paid pre-order opens, that key moves
+          to a shared one that needs several approvals, or the code is locked for good.
+        </p>
       </section>
 
       <section className="believe">
@@ -383,8 +460,8 @@ export default function Home() {
           <p className="label">The studio</p>
           <h2 className="title">Umanity makes collectibles on Solana.</h2>
           <p className="lede">
-            The unimpressed bear is our first character: round, glossy, and unmoved by every pump and dump. We&apos;re a small studio building
-            in the open, and we&apos;ll keep trying things on-chain that haven&apos;t been done before.
+            The unimpressed bear is our first character: round, glossy, and unmoved by every pump and dump. Cards come first, then prints
+            and toys, each made only once enough people want one. We&apos;re a small studio, building in the open.
           </p>
           <p>
             <a className="btn ghost" href="https://x.com/umanity_xyz" target="_blank" rel="noreferrer">

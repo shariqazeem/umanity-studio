@@ -42,7 +42,7 @@ export async function POST(req: Request) {
   if (body.collect) {
     const index = latestDay();
     if (!(await connection.getAccountInfo(dailyPdas.day(index), "confirmed")))
-      return Response.json({ error: "Today's card isn't on Solana yet. It's written just after midnight UTC." }, { status: 409 });
+      return Response.json({ error: "Today's card isn't on Solana yet. It's saved just after midnight UTC." }, { status: 409 });
     if (bear && onShelf(bear, daily.firstDay, index))
       return Response.json({ error: "Your bear already has today's card." }, { status: 409 });
     tx.add(await collectInstruction(connection, owner, index));

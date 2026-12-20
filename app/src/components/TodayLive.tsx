@@ -179,7 +179,7 @@ export function TodayLive({
   const status = !daily
     ? "Collecting opens with the launch."
     : !written
-      ? "The day is being written on Solana. It's there a few minutes after midnight UTC."
+      ? "The day is being saved on Solana. It's there a few minutes after midnight UTC."
       : left === "closed"
         ? "This day's 24 hours are over. The next card arrives just after midnight UTC."
         : collected
@@ -249,8 +249,8 @@ export function TodayLive({
             {error && <p className="small warn" role="alert">{error}</p>}
             <p className="fine">
               {bear
-                ? `Bear No. ${no(bear.number)} · one signature · the studio pays the network fee.`
-                : `${daily && daily.bears > 0 ? `${daily.bears} ${daily.bears === 1 ? "bear" : "bears"} so far. ` : ""}The bear is free: the studio pays its rent and the fee.`}
+                ? `Bear No. ${no(bear.number)} · one tap to approve in your wallet · we pay the fee.`
+                : `${daily && daily.bears > 0 ? `${daily.bears} ${daily.bears === 1 ? "bear" : "bears"} so far. ` : ""}The bear is free. We pay the Solana fees, so your wallet can be empty.`}
             </p>
           </>
         )}
@@ -271,9 +271,9 @@ export function TodayLive({
                   <p className="h3">Make it foil</p>
                   <p className="small ink2">
                     {FOILS_OPEN ? (
-                      <>Numbered, sold only today. {foilPrice} USDC to the studio{SWAPS_ENABLED ? ", in USDC or any token CoinGecko can price" : ""}.</>
+                      <>A numbered version of today&apos;s card, sold only today. {foilPrice} USDC, about ${foilPrice}{SWAPS_ENABLED ? ", or the same in another token you hold" : ""}.</>
                     ) : (
-                      <>Numbered, {foilPrice} USDC, sold only on its day. Foils open on mainnet.</>
+                      <>A numbered version of the day&apos;s card, {foilPrice} USDC, sold only on its day. Foils are sold on the live site.</>
                     )}
                   </p>
                 </div>

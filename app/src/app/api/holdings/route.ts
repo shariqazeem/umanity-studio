@@ -79,11 +79,11 @@ export async function GET(req: Request) {
       payable = uiAmount + 1e-9 >= need;
       if (!payable) why = "Not enough USDC";
     } else if (!SWAPS_ENABLED) {
-      why = "Swaps need mainnet";
+      why = "Only on the live site";
     } else if (priceUsd === null) {
       why = "No CoinGecko price";
     } else if ((d?.liquidityUsd ?? 0) < POLICY.minLiquidityUsd) {
-      why = "Too little liquidity";
+      why = "Not traded enough";
     } else if ((d?.volume24hUsd ?? 0) < POLICY.minVolume24hUsd) {
       why = "Too little trading in the last day";
     } else if ((valueUsd ?? 0) < need * (1 + POLICY.maxPremium + POLICY.slippageBps / 10_000)) {

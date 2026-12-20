@@ -20,7 +20,7 @@ export function VerifyHash({ index, numbers, hash }: { index: number; numbers: R
   return (
     <details className="verify">
       <summary className="small">
-        {match === null ? "Checking the hash…" : match ? "The hash matches these facts, checked in your browser" : "The hash doesn't match"}
+        {match === null ? "Checking the numbers…" : match ? "These numbers match the record on Solana. Checked in your browser" : "These numbers don't match the record on Solana"}
       </summary>
       <pre className="mono tiny">{JSON.stringify(JSON.parse(text), null, 2)}</pre>
     </details>
