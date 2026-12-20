@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { LOGO_TEXT, OgLogo } from "@/lib/og-logo";
 import { REACTIONS, mostlyOf } from "@/lib/day";
 import { dailyState, yearView } from "@/lib/server/today";
 
@@ -31,7 +32,8 @@ export async function GET() {
   const counts = REACTIONS.map((_, i) => days.filter((d) => d.reaction === i).length);
   const line = REACTIONS.map((r, i) => `${counts[i]} ${r.name.toLowerCase()}`).join("  ·  ");
   const mostly = mostlyOf(counts);
-  const text = `Umanity${year}${days.length} days.${mostly}${line}${MONTHS.join("")}Data: CoinGecko0123456789`;
+  const about = `Every day of ${year}, by how far SOL moved`;
+  const text = `${LOGO_TEXT}${about}umanity.studio · ${year}${days.length} days.${mostly}${line}${MONTHS.join("")}Data: CoinGecko0123456789`;
   const [jost, mono] = await Promise.all([font("Jost", 600, text), font("DM+Mono", 400, text)]);
   const fonts = [
     ...(jost ? [{ name: "Jost", data: jost, weight: 600 as const }] : []),
@@ -43,11 +45,11 @@ export async function GET() {
       <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#ffffff", fontFamily: "Jost", padding: "48px 56px 44px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: -0.8, color: "#0e0e0f" }}>Umanity</span>
+            <OgLogo size={34} />
             <span style={{ marginTop: 18, fontSize: 66, fontWeight: 600, letterSpacing: -2.4, lineHeight: 1, color: "#0e0e0f" }}>{days.length} days.</span>
             <span style={{ fontSize: 66, fontWeight: 600, letterSpacing: -2.4, lineHeight: 1, color: "#0e0e0f" }}>{mostly}</span>
           </div>
-          <span style={{ fontSize: 20, fontFamily: "Mono", color: "#8a8a90", paddingBottom: 8 }}>{year}</span>
+          <span style={{ fontSize: 19, fontFamily: "Mono", color: "#8a8a90", paddingBottom: 8 }}>{about}</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           {MONTHS.map((name, m) => {
@@ -78,7 +80,7 @@ export async function GET() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "Mono", fontSize: 18, color: "#8a8a90" }}>
           <span>{line}</span>
-          <span>Data: CoinGecko</span>
+          <span>umanity.studio · Data: CoinGecko</span>
         </div>
       </div>
     ),
