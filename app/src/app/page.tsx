@@ -186,7 +186,7 @@ function Path({ reaction = 1 }: { reaction?: number }) {
         </li>
       </ol>
       <div className="path-rule">
-        <h2 className="h2">Made only if enough people want one.</h2>
+        <h2 className="h2">Made only if enough people order one.</h2>
         <ul className="path-ends">
           <li>
             <span className="path-bar full" aria-hidden />
@@ -461,7 +461,7 @@ export default function Home() {
           <h2 className="title">Umanity makes collectibles on Solana.</h2>
           <p className="lede">
             The unimpressed bear is our first character: round, glossy, and unmoved by every pump and dump. Cards come first, then prints
-            and toys, each made only once enough people want one. We&apos;re a small studio, building in the open.
+            and toys, each made only once enough people order one. We&apos;re a small studio, building in the open.
           </p>
           <p>
             <a className="btn ghost" href="https://x.com/umanity_xyz" target="_blank" rel="noreferrer">

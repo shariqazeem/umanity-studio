@@ -37,7 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/" className="foot-mark" aria-label="Umanity, home">
                 <Logo />
               </Link>
-              <p>A collectibles studio on Solana. A free bear card every day. Real numbered cards next, made only once enough people want them.</p>
+              <p>A collectibles studio on Solana. A free bear card every day. Real numbered cards next, made only once enough people order them.</p>
             </div>
             <nav className="stack foot-list" aria-label="Pages">
               <p className="label">Pages</p>
