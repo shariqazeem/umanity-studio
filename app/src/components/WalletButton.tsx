@@ -83,7 +83,7 @@ export function WalletButton({ label = "Connect a wallet", compact = false }: { 
         <div className={`menu ${compact ? "" : "fill"}`} role="menu">
           {ready.length === 0 && onPhone && (
             <>
-              <p className="menu-note">A Solana wallet is a free app that holds your cards. Open this page inside yours:</p>
+              <p className="menu-note">A Solana wallet is a free app. Your cards are kept on Solana under it. Open this page inside your wallet app:</p>
               <a className="menu-item" role="menuitem" href={openIn("phantom")}>
                 Open in Phantom <span className="arrow">→</span>
               </a>
@@ -94,7 +94,7 @@ export function WalletButton({ label = "Connect a wallet", compact = false }: { 
           )}
           {ready.length === 0 && !onPhone && (
             <p className="menu-note">
-              A Solana wallet is a free app that holds your cards. <a href="https://phantom.com/download" target="_blank" rel="noreferrer">Get Phantom</a> or{" "}
+              A Solana wallet is a free app. Your cards are kept on Solana under it. <a href="https://phantom.com/download" target="_blank" rel="noreferrer">Get Phantom</a> or{" "}
               <a href="https://solflare.com/download" target="_blank" rel="noreferrer">Solflare</a>, then reload this page.
             </p>
           )}

@@ -118,7 +118,7 @@ export function EditionPreview() {
                 <dt>Back</dt>
                 <dd>The edition, the number and a code that opens its record</dd>
                 <dt>On Solana</dt>
-                <dd>A matching card in your wallet: your receipt</dd>
+                <dd>A matching card on Solana, in your name: your receipt</dd>
               </dl>
             </div>
             <p className="fine">

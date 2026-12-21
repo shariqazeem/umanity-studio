@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const DAILY_RULES = [
   {
     title: "Saved on Solana, once.",
-    body: "Just after midnight UTC we save the day's numbers from CoinGecko on Solana. The card is drawn from that record. The code lets a day be saved once and has no way to edit it, and anyone can check the numbers on the day's page.",
+    body: "Just after midnight UTC we save the day's numbers from CoinGecko on Solana. The card is drawn from that record. The code lets a day be saved only once, and anyone can check the numbers on the day's page.",
   },
   {
     title: "Collect it while it's new.",
@@ -52,7 +52,7 @@ const RULES = [
   },
   {
     title: "Fills? We print and ship.",
-    body: "Only then is the money released to make the cards. The refund is guaranteed by code. Printing and shipping is our job and our promise, and part of the money stays held for lost or damaged pieces until every card has shipped.",
+    body: "Only then is the money released to make the cards. Printing and shipping is our job and our promise, not the code's, and part of the money stays held for lost or damaged pieces until every card has shipped.",
   },
   {
     title: "Pay with what you have.",
